@@ -53,16 +53,11 @@
 - напрямую из IDE (mvn spring-boot:run), даже без .env
 - или через Docker Compose (переменные берутся из .env)
 
-# Пример.env
-```env
-POSTGRES_DB=bankcards
-POSTGRES_USER=bankcards_user
-POSTGRES_PASSWORD=secret
-POSTGRES_PORT=5450
-APP_PORT=8099
-
 Локальный запуск
 mvn clean spring-boot:run -pl bank-cards-impl
+
+Перед запуском через Docker соберите JAR-файл приложения:
+mvn clean package -pl bank-cards-impl
 
 Запуск через Docker
 docker compose up --build
@@ -71,3 +66,11 @@ docker compose up --build
 API доступно на http://localhost:8099
 Swagger UI: http://localhost:8099/swagger-ui.html
 PostgreSQL: localhost:5450
+
+# Пример.env
+```env
+POSTGRES_DB=bankcards
+POSTGRES_USER=bankcards_user
+POSTGRES_PASSWORD=secret
+POSTGRES_PORT=5450
+APP_PORT=8099
