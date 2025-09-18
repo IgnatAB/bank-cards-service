@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5450/bankcards}
+    username: ${SPRING_DATASOURCE_USERNAME:bankcards_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:secret}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # структура БД проверяется через Liquibase
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+server:
+  port: ${APP_PORT:8099}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: DEBUG   # пока удобно для теста JWT
