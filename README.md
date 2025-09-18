@@ -60,3 +60,14 @@ POSTGRES_USER=bankcards_user
 POSTGRES_PASSWORD=secret
 POSTGRES_PORT=5450
 APP_PORT=8099
+
+Локальный запуск
+mvn clean spring-boot:run -pl bank-cards-impl
+
+Запуск через Docker
+docker compose up --build
+
+После старта:
+API доступно на http://localhost:8099
+Swagger UI: http://localhost:8099/swagger-ui.html
+PostgreSQL: localhost:5450
