@@ -1,22 +1,62 @@
 # Bank Cards Service — Тестовое задание
 
 
-Краткое описание: сервис управления банковскими картами (Spring Boot).
+Краткое описание: сервис управления банковскими картами (Java + Spring Boot). 
+Реализует базовые операции управления картами и пользователями.
 
+---
 
-## Стек
-- Java 17+
-- Spring Boot
+## Стек технологий
+- Java 17
+- Spring Boot 3.2.4
 - Spring Security + JWT
-- Spring Data JPA
+- Spring Data JPA (Hibernate)
 - PostgreSQL
 - Liquibase
 - Docker / Docker Compose
-- OpenAPI (Swagger)
+- Swagger (OpenAPI)
 
 
-## Быстрый старт (dev)
-1. Склонировать репозиторий
-```bash
-git clone <repo-url>
-cd bank-cards-service
+## Возможности
+
+# Роли
+- **ADMIN**
+  - Создаёт, блокирует, активирует, удаляет карты
+  - Управляет пользователями
+  - Просматривает все карты
+- **USER**
+  - Просматривает свои карты (поиск + пагинация)
+  - Запрашивает блокировку карты
+  - Переводы между своими картами
+  - Просмотр баланса
+
+# Атрибуты карты
+- Номер карты (хранится зашифрованным, отображается маской: "**** **** **** 1234")
+- Владелец
+- Срок действия
+- Статус: 'ACTIVE', 'BLOCKED', 'EXPIRED'
+- Баланс
+
+---
+
+# Запуск
+
+# Требования
+- Docker + Docker Compose
+- Maven 3.9+
+- JDK 17+
+
+# Конфигурация
+Все переменные окружения вынесены в файл '.env'.  
+Для удобства локальной разработки значения продублированы в application.yml как **дефолты**.  
+Это позволяет запускать проект:
+- напрямую из IDE (mvn spring-boot:run), даже без .env
+- или через Docker Compose (переменные берутся из .env)
+
+# Пример.env
+```env
+POSTGRES_DB=bankcards
+POSTGRES_USER=bankcards_user
+POSTGRES_PASSWORD=secret
+POSTGRES_PORT=5450
+APP_PORT=8099
