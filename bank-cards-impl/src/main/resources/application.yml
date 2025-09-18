@@ -1,3 +1,6 @@
+server:
+  port: ${APP_PORT:8099}
+
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5450/bankcards}
@@ -15,9 +18,6 @@ spring:
 
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.yaml
-
-server:
-  port: ${APP_PORT:8099}
 
 logging:
   level:
