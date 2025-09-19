@@ -45,10 +45,10 @@ public class Card {
     private User user;
 
     @Column(nullable = false)
-    private short expirationMonth;
+    private int expirationMonth;
 
     @Column(nullable = false)
-    private short expirationYear;
+    private int expirationYear;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
