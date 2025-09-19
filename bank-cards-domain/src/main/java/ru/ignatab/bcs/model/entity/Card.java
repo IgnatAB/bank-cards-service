@@ -8,6 +8,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -30,6 +31,7 @@ import ru.ignatab.bcs.model.enums.CardStatus;
 @NoArgsConstructor
 @Builder
 @Entity
+@Table(name = "cards")
 public class Card {
 
     @Id
@@ -43,10 +45,10 @@ public class Card {
     private User user;
 
     @Column(nullable = false)
-    private int expirationMonth;
+    private short expirationMonth;
 
     @Column(nullable = false)
-    private int expirationYear;
+    private short expirationYear;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
