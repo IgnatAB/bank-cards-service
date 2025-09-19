@@ -1,12 +1,5 @@
 databaseChangeLog:
   - changeSet:
-      id: create-schema
-      author: igor.borzenkov
-      changes:
-        - sql:
-            sql: CREATE SCHEMA IF NOT EXISTS bankcards_schema;
-
-  - changeSet:
       id: initial-db-schema
       author: igor.borzenkov
   - include:

@@ -1,6 +1,3 @@
-CREATE SCHEMA IF NOT EXISTS bankcards_schema;
-SET search_path TO bankcards_schema;
-
 CREATE TYPE user_role AS ENUM ('USER','ADMIN');
 
 CREATE TYPE card_status AS ENUM ('ACTIVE', 'BLOCKED', 'EXPIRED');
