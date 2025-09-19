@@ -1,9 +1,9 @@
 server:
-  port: ${APP_PORT:8099}
+  port: ${APP_PORT:8089}
 
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5450/bankcards}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5450/bankcards_db}
     username: ${SPRING_DATASOURCE_USERNAME:bankcards_user}
     password: ${SPRING_DATASOURCE_PASSWORD:secret}
     driver-class-name: org.postgresql.Driver
@@ -14,10 +14,12 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: bankcards_schema
     show-sql: true
 
   liquibase:
-    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    change-log: classpath:/db/changelog/changelog-master.yml
+    default_schema: bankcards_schema
 
 logging:
   level:

@@ -10,7 +10,8 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - "bankcards_db:/var/lib/postgresql/data"
+      - "./init-scripts:/docker-entrypoint-initdb.d"
 
   bank-cards-service:
     build:
@@ -19,7 +20,7 @@ services:
     container_name: bank-cards-app
     restart: always
     ports:
-      - "${APP_PORT}:8099"
+      - "${APP_PORT}:8089"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
@@ -28,4 +29,5 @@ services:
       - postgres
 
 volumes:
-  postgres_data:
+  bankcards_db:
+    name: bankcards_db

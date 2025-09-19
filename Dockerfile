@@ -2,7 +2,7 @@ FROM openjdk:17-jdk-alpine
 
 WORKDIR /app
 
-EXPOSE 8099
+EXPOSE 8089
 
 COPY bank-cards-impl/target/*.jar app.jar
 
