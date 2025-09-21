@@ -7,4 +7,4 @@ ALTER TABLE cards
     ADD CONSTRAINT chk_exp_year CHECK (expiration_year BETWEEN 0 AND 99);
 
 ALTER TABLE users
-    ADD COLUMN password VARCHAR(50) NOT NULL;
+    ADD COLUMN password VARCHAR(255) NOT NULL;

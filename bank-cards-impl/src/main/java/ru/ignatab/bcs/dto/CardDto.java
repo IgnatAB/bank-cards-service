@@ -2,21 +2,25 @@ package ru.ignatab.bcs.dto;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ru.ignatab.bcs.model.enums.CardStatus;
 
 /**
  * Просмотр карт админом, маскированные данные
- *
  */
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class CardDto {
     private UUID cardId;
     private String cardNumberMasked;
+    private UUID userId;
     private int expirationMonth;
     private int expirationYear;
     private CardStatus status;
