@@ -11,7 +11,7 @@ public class ConstantsUtil {
                                               + " одну строчную букву, одну цифру и"
                                               + " один спецсимвол (_@$!%*?&().^)";
     public static final String EMAIL_PATTERN = "^[A-Za-z0-9._%+-]+@(?:(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)\\.)+[A-Za-z]{2,63}$";
-
+    public static final String EMAIL_IS_EMPTY = "Поле email не может быть пустым";
     public static final String USER_NOT_FOUND = "Пользователь не найден";
     public static final String WRONG_OLD_PASSWORD = "Неверный старый пароль";
     public static final String ACCESS_DENIED = "Можно менять только свой пароль";

@@ -29,6 +29,11 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User createUser(UserCreateDto dto) {
+
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new IllegalArgumentException(ConstantsUtil.EMAIL_IS_EMPTY);
+        }
+
         if (userRepository.existsByEmail(dto.getEmail())) {
             throw new IllegalArgumentException(ConstantsUtil.USER_EXIST);
         }
