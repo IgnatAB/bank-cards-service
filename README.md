@@ -6,7 +6,7 @@
 
 ---
 
-## Стек технологий
+# Стек технологий
 - Java 17
 - Spring Boot 3.2.4
 - Spring Security + JWT
@@ -17,7 +17,7 @@
 - Swagger (OpenAPI)
 
 
-## Возможности
+# Возможности
 
 # Роли
 - **ADMIN**
@@ -53,8 +53,17 @@
 - напрямую из IDE (mvn spring-boot:run), даже без .env
 - или через Docker Compose (переменные берутся из .env)
 
-Локальный запуск
+# Локальный запуск
 mvn clean spring-boot:run -pl bank-cards-impl
+
+После старта сервер доступен на:
+http://localhost:8099
+
+Swagger UI (для просмотра и тестирования API):
+http://localhost:8099/swagger-ui.html
+
+
+# Запуск через Docker
 
 Перед запуском через Docker соберите JAR-файл приложения:
 mvn clean package -pl bank-cards-impl
@@ -67,10 +76,17 @@ API доступно на http://localhost:8099
 Swagger UI: http://localhost:8099/swagger-ui.html
 PostgreSQL: localhost:5450
 
-# Пример.env
+# файл .env
 ```env
 POSTGRES_DB=bankcards
 POSTGRES_USER=bankcards_user
 POSTGRES_PASSWORD=secret
 POSTGRES_PORT=5450
 APP_PORT=8099
+```
+
+# описание
+При первом запуске автоматически создается 
+пользователь с правами админа для работы с пользователями и картами. 
+
+
