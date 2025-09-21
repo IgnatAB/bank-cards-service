@@ -1,0 +1,110 @@
+package ru.ignatab.bcs.service.impl;
+
+import java.util.Optional;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.ignatab.bcs.dto.UserCreateDto;
+import ru.ignatab.bcs.dto.UserDto;
+import ru.ignatab.bcs.mapper.UserMapper;
+import ru.ignatab.bcs.model.entity.User;
+import ru.ignatab.bcs.model.enums.UserRole;
+import ru.ignatab.bcs.repository.UserRepository;
+import ru.ignatab.bcs.service.UserService;
+import ru.ignatab.bcs.util.ConstantsUtil;
+
+/**
+ * Реализация интерфейса {@linkplain UserService}. Предоставляет методы для работы с пользователями
+ */
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
+
+
+    @Transactional
+    @Override
+    public User createUser(UserCreateDto dto) {
+
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
+            throw new IllegalArgumentException(ConstantsUtil.EMAIL_IS_EMPTY);
+        }
+
+        if (userRepository.existsByEmail(dto.getEmail())) {
+            throw new IllegalArgumentException(ConstantsUtil.USER_EXIST);
+        }
+
+        User user = User.builder()
+            .userId(UUID.randomUUID())
+            .email(dto.getEmail())
+            .password(passwordEncoder.encode(dto.getPassword()))
+            .firstName(dto.getFirstName())
+            .lastName(dto.getLastName())
+            .role(dto.getRole() != null ? dto.getRole() : UserRole.USER)
+            .build();
+
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    public void changePassword(UUID userId, String oldPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new IllegalArgumentException(ConstantsUtil.WRONG_OLD_PASSWORD);
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> getUserById(UUID userId) {
+        return userRepository.findById(userId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Page<UserDto> getAllUsers(Pageable pageable) {
+        return userRepository.findAll(pageable)
+            .map(userMapper::userToDto);
+    }
+
+    @Transactional
+    @Override
+    public User updateUser(UUID userId, UserDto dto) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+
+        user.setFirstName(dto.firstName());
+        user.setLastName(dto.lastName());
+        user.setRole(dto.role());
+
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    public void deleteUser(UUID userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND);
+        }
+        userRepository.deleteById(userId);
+    }
+}

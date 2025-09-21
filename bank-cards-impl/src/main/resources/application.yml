@@ -10,7 +10,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate   # структура БД проверяется через Liquibase
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -24,4 +24,4 @@ spring:
 logging:
   level:
     root: INFO
-    org.springframework.security: DEBUG   # пока удобно для теста JWT
+    org.springframework.security: DEBUG

@@ -11,7 +11,8 @@ import lombok.Getter;
 public enum CardStatus {
     ACTIVE("Карта активна"),
     BLOCKED("Карта заблокирована"),
-    EXPIRED("У карты истек срок действия");
+    EXPIRED("У карты истек срок действия"),
+    REQUEST_BLOCK("Запрос блокировки пользователем");
 
     private final String description;
 }
