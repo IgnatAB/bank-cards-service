@@ -11,10 +11,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+
+
+/**
+ * Глобальный обработчик исключений для всего приложения.
+ */
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-        @ExceptionHandler(Exception.class)
+    @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Map<String, String> handleAllExceptions(Exception ex) {
         return Map.of("error", "Внутренняя ошибка сервера");

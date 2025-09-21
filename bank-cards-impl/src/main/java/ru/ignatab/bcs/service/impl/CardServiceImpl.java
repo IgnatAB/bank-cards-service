@@ -22,6 +22,11 @@ import ru.ignatab.bcs.repository.UserRepository;
 import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * Реализация интерфейса {@linkplain CardService}. Предоставляет методы для работы с
+ * картами пользователей
+ *
+ */
 @Service
 @RequiredArgsConstructor
 public class CardServiceImpl implements CardService {

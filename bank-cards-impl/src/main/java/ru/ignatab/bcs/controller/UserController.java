@@ -38,7 +38,7 @@ public class UserController {
     @GetMapping("/cards")
     @Operation(summary = "Просмотр своих карт", description = "Получение всех карт текущего пользователя с пагинацией")
     public Page<CardDto> getMyCards(@ParameterObject
-    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+        @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
         Authentication authentication) {
         UUID currentUserId = UUID.fromString(authentication.getName());
         return cardService.getCardsForCurrentUser(currentUserId, pageable);

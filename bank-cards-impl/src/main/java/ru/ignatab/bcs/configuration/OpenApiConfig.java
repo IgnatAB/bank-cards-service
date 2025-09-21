@@ -8,6 +8,9 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Конфигурационный класс для тестирования методов контроллеров через swagger с токеном
+ */
 @Configuration
 public class OpenApiConfig {
 

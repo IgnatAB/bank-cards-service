@@ -114,7 +114,7 @@ public class AdminController {
         @ApiResponse(responseCode = "200", description = "Список карт успешно получен")
     })
     public Page<CardDto> getAllCards(@ParameterObject
-    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)Pageable pageable) {
+    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return cardService.getAllCards(pageable);
     }
 

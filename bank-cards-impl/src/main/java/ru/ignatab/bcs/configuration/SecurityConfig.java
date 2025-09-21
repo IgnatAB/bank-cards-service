@@ -19,6 +19,9 @@ import ru.ignatab.bcs.security.JwtAuthenticationFilter;
 import ru.ignatab.bcs.service.impl.UserServiceImpl;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * Конфигурационный класс настройки регистрации, аутентификации и авторизации пользователей
+ */
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor

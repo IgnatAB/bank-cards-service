@@ -5,7 +5,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.ignatab.bcs.dto.UserCreateDto;
@@ -17,12 +17,15 @@ import ru.ignatab.bcs.repository.UserRepository;
 import ru.ignatab.bcs.service.UserService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * Реализация интерфейса {@linkplain UserService}. Предоставляет методы для работы с пользователями
+ */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
 
 
