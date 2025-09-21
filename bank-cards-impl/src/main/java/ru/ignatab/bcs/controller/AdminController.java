@@ -6,25 +6,34 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import ru.ignatab.bcs.dto.CardCreateRequest;
 import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
+import ru.ignatab.bcs.mapper.UserMapper;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.service.UserService;
@@ -34,11 +43,13 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
+@Validated
 @Tag(name = "Admin API", description = "Контроллер для управления админом картами и пользователями")
 public class AdminController {
 
     private final CardService cardService;
     private final UserService userService;
+    private final UserMapper userMapper;
 
     @PostMapping("/cards")
     @Operation(summary = "Создание карты", description = "Администратор создаёт новую карту")
@@ -49,8 +60,8 @@ public class AdminController {
         @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
             content = {@Content(schema = @Schema(implementation = ErrorResponse.class))})
     })
-    public CardDto createCard(@RequestBody CardDto cardDto) {
-        return cardService.createCard(cardDto);
+    public CardDto createCard(@RequestBody @Valid CardCreateRequest request) {
+        return cardService.createCard(request.getUserId());
     }
 
     @PostMapping("/cards/{cardId}/block")
@@ -70,7 +81,8 @@ public class AdminController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Список карт успешно получен")
     })
-    public Page<CardDto> getCardsRequestedForBlock(Pageable pageable) {
+    public Page<CardDto> getCardsRequestedForBlock(@ParameterObject
+    @PageableDefault(size = 20, sort = "createdAt", direction = Direction.ASC) Pageable pageable) {
         return cardService.getCardsRequestedForBlock(pageable);
     }
 
@@ -101,7 +113,8 @@ public class AdminController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Список карт успешно получен")
     })
-    public Page<CardDto> getAllCards(Pageable pageable) {
+    public Page<CardDto> getAllCards(@ParameterObject
+    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)Pageable pageable) {
         return cardService.getAllCards(pageable);
     }
 
@@ -114,7 +127,7 @@ public class AdminController {
         @ApiResponse(responseCode = "409", description = "Пользователь с таким email уже существует",
             content = {@Content(schema = @Schema(implementation = ErrorResponse.class))})
     })
-    public User createUser(@RequestBody UserCreateDto userCreateDto) {
+    public User createUser(@RequestBody @Valid UserCreateDto userCreateDto) {
         return userService.createUser(userCreateDto);
     }
 
@@ -136,7 +149,8 @@ public class AdminController {
         @ApiResponse(responseCode = "500", description = "Внутренняя ошибка сервера",
             content = {@Content(schema = @Schema(implementation = ErrorResponse.class))})
     })
-    public Page<UserDto> getAllUsers(Pageable pageable) {
+    public Page<UserDto> getAllUsers(@ParameterObject
+    @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return userService.getAllUsers(pageable);
     }
 
@@ -163,5 +177,28 @@ public class AdminController {
         }
 
         userService.changePassword(id, oldPassword, newPassword);
+    }
+
+    @Operation(summary = "Получить пользователя по ID", description = "Администратор получает пользователя по UUID")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Пользователь найден"),
+        @ApiResponse(responseCode = "404", description = "Пользователь не найден")
+    })
+    @GetMapping("/users/{userId}")
+    public UserDto getUserById(@PathVariable UUID userId) {
+        return userService.getUserById(userId)
+            .map(userMapper::userToDto)
+            .orElseThrow(() -> new RuntimeException(ConstantsUtil.USER_NOT_FOUND));
+    }
+
+    @Operation(summary = "Обновить пользователя",
+        description = "Администратор может изменить только имя, фамилию и роль")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Пользователь успешно обновлен"),
+        @ApiResponse(responseCode = "404", description = "Пользователь не найден")
+    })
+    @PutMapping("/users/{userId}")
+    public User updateUser(@PathVariable UUID userId, @RequestBody @Valid UserDto dto) {
+        return userService.updateUser(userId, dto);
     }
 }

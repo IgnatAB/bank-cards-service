@@ -9,3 +9,8 @@ databaseChangeLog:
       author: igor.borzenkov
   - include:
       file: classpath:db/changelog/v1.0/02-alter-cards-users.yml
+  - changeSet:
+      id: add-expiration_date
+      author: igor.borzenkov
+  - include:
+      file: classpath:db/changelog/v1.0/03-add-expiration_date.yml

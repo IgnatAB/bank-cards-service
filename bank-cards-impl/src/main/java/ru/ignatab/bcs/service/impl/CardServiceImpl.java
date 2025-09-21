@@ -2,6 +2,9 @@ package ru.ignatab.bcs.service.impl;
 
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Random;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -99,21 +102,36 @@ public class CardServiceImpl implements CardService {
     // Методы для администратора
     @Override
     @Transactional
-    public CardDto createCard(CardDto dto) {
-        User user = userRepository.findById(dto.getUserId())
+    public CardDto createCard(UUID userId) {
+        User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+
+        String cardNumber = generateCardNumber();
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expirationDate = now.plusYears(5);
 
         Card card = Card.builder()
             .cardId(UUID.randomUUID())
-            .cardNumber(dto.getCardNumberMasked())
+            .cardNumber(cardNumber)
             .user(user)
-            .expirationMonth(dto.getExpirationMonth())
-            .expirationYear(dto.getExpirationYear())
-            .balance(dto.getBalance() != null ? dto.getBalance() : BigDecimal.ZERO)
+            .balance(BigDecimal.ZERO)
             .status(CardStatus.ACTIVE)
+            .expirationDate(expirationDate)
             .build();
 
         return cardMapper.toDto(cardRepository.save(card));
+    }
+
+    /**
+     * Генерация случайного 16-значного номера карты
+     */
+    private String generateCardNumber() {
+        Random random = new Random();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 16; i++) {
+            sb.append(random.nextInt(10));
+        }
+        return sb.toString();
     }
 
     @Override

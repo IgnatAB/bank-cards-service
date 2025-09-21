@@ -45,5 +45,5 @@ public class UserCreateDto {
     @NotBlank
     private String lastName;
 
-    private UserRole role; // ADMIN или USER
+    private UserRole role;
 }

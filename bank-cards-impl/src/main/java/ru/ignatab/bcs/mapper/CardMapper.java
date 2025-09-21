@@ -15,8 +15,7 @@ public interface CardMapper {
         CardDto dto = new CardDto();
         dto.setCardId(card.getCardId());
         dto.setUserId(card.getUser() != null ? card.getUser().getUserId() : null);
-        dto.setExpirationMonth(card.getExpirationMonth());
-        dto.setExpirationYear(card.getExpirationYear());
+        dto.setExpirationDate(card.getExpirationDate());
         dto.setStatus(card.getStatus());
         dto.setBalance(card.getBalance());
         dto.setCardNumberMasked(CardDto.maskCard(card.getCardNumber()));

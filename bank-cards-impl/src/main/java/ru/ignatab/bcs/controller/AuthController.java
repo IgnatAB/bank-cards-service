@@ -2,6 +2,7 @@ package ru.ignatab.bcs.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,11 +27,7 @@ public class AuthController {
     private final UserServiceImpl userService;
 
     @PostMapping("/login")
-    @Operation(
-        summary = "Аутентификация пользователя",
-        description = "Принимает email и пароль, возвращает JWT токен"
-    )
-    public String login(@RequestBody LoginRequest request) {
+    public Map<String, String> login(@RequestBody LoginRequest request) {
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
@@ -38,6 +35,8 @@ public class AuthController {
         User user = userService.getUserByEmail(request.email())
             .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
 
-        return jwtTokenUtil.generateToken(user.getUserId(), user.getRole().name());
+        String token = jwtTokenUtil.generateToken(user.getUserId(), user.getRole().name());
+
+        return Map.of("token", token);
     }
 }

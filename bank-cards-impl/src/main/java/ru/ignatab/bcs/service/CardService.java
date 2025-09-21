@@ -19,7 +19,7 @@ public interface CardService {
 
     BalanceResponse getBalanceWithStatus(UUID userId, UUID cardId);
 
-    CardDto createCard(CardDto cardDto);
+    CardDto createCard(UUID userId);
 
     void blockCard(UUID cardId);
 

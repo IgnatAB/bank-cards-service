@@ -31,7 +31,7 @@ public class AppConfig {
                     .userId(UUID.randomUUID())
                     .email(adminEmail)
                     .password(
-                        passwordEncoder.encode("admin123"))
+                        passwordEncoder.encode("Admin_123"))
                     .firstName("Admin")
                     .lastName("Admin")
                     .role(UserRole.ADMIN)
