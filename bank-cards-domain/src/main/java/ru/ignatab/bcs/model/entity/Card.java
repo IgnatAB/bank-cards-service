@@ -2,12 +2,11 @@ package ru.ignatab.bcs.model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -17,7 +16,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 import ru.ignatab.bcs.model.enums.CardStatus;
 
 
@@ -30,6 +31,7 @@ import ru.ignatab.bcs.model.enums.CardStatus;
 @NoArgsConstructor
 @Builder
 @Entity
+@Table(name = "cards")
 public class Card {
 
     @Id
@@ -43,12 +45,9 @@ public class Card {
     private User user;
 
     @Column(nullable = false)
-    private int expirationMonth;
+    private LocalDateTime expirationDate;
 
-    @Column(nullable = false)
-    private int expirationYear;
-
-    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private CardStatus status;
 
