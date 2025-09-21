@@ -82,7 +82,7 @@ POSTGRES_DB=bankcards
 POSTGRES_USER=bankcards_user
 POSTGRES_PASSWORD=secret
 POSTGRES_PORT=5450
-APP_PORT=8099
+APP_PORT=8089
 ```
 
 # описание
