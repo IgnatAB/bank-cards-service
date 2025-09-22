@@ -39,6 +39,15 @@ import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.service.UserService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * REST-контроллер для администраторов.
+ * <p>
+ * Предоставляет возможность управления картами и пользователями.
+ * Все методы защищены ролью ADMIN, за исключением смены пароля, доступной и пользователю.
+ * <p>
+ * Использует сервисы {@link CardService} и {@link UserService} для бизнес-логики,
+ * а также {@link UserMapper} для конвертации сущностей пользователей в DTO.
+ */
 @RestController
 @RequestMapping("/api/v1/admin")
 @RequiredArgsConstructor

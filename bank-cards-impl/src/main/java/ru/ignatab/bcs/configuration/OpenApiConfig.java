@@ -9,7 +9,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Конфигурационный класс для тестирования методов контроллеров через swagger с токеном
+ * Конфигурационный класс для настройки OpenAPI/Swagger.
+ * <p>
+ * Позволяет тестировать контроллеры через Swagger UI с поддержкой JWT Bearer Token.
  */
 @Configuration
 public class OpenApiConfig {

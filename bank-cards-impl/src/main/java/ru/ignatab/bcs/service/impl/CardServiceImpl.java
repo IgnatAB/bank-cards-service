@@ -3,9 +3,9 @@ package ru.ignatab.bcs.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Random;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,9 +23,14 @@ import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
 /**
- * Реализация интерфейса {@linkplain CardService}. Предоставляет методы для работы с
- * картами пользователей
- *
+ * Реализация интерфейса {@link CardService}.
+ * <p>
+ * Предоставляет методы для работы с банковскими картами пользователей:
+ * создание, блокировка, активация, удаление, переводы между картами,
+ * а также получение баланса и списка карт с поддержкой пагинации.
+ * <p>
+ * Использует {@link CardRepository} и {@link UserRepository} для работы с базой данных,
+ * {@link CardMapper} для преобразования сущностей в DTO.
  */
 @Service
 @RequiredArgsConstructor
@@ -103,7 +108,6 @@ public class CardServiceImpl implements CardService {
         return new BalanceResponse(card.getBalance(), card.getStatus());
     }
 
-    // Методы для администратора
     @Override
     @Transactional
     public CardDto createCard(UUID userId) {
@@ -130,12 +134,7 @@ public class CardServiceImpl implements CardService {
      * Генерация случайного 16-значного номера карты
      */
     private String generateCardNumber() {
-        Random random = new Random();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 16; i++) {
-            sb.append(random.nextInt(10));
-        }
-        return sb.toString();
+        return RandomStringUtils.randomNumeric(16);
     }
 
     @Override

@@ -9,14 +9,31 @@ import io.jsonwebtoken.security.Keys;
 import java.security.Key;
 import java.util.Date;
 import java.util.UUID;
+import lombok.Getter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/**
+ * Утильный класс для работы с JWT токенами.
+ * <p>
+ * Предоставляет методы генерации, валидации токенов и извлечения данных
+ * о пользователе и его роли.
+ * Конфигурируется через {@code application.yml} для безопасного хранения
+ *  секрета и времени жизни токена.
+ */
 @Component
 public class JwtTokenUtil {
 
-    private final String secret = "verysecuresecretkeyforjwtgenerationmustbeatleast256bit";
-    private final long expirationMs = 1000 * 60 * 60;
-    private final Key key = Keys.hmacShaKeyFor(secret.getBytes());
+    private final Key key;
+
+    @Getter
+    private final long expirationMs;
+
+    public JwtTokenUtil(@Value("${jwt.secret}") String secret,
+        @Value("${jwt.expiration-ms}") long expirationMs) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+        this.expirationMs = expirationMs;
+    }
 
     public String generateToken(UUID userId, String role) {
         return Jwts.builder()

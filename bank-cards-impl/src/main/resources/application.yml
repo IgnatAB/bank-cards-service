@@ -25,3 +25,7 @@ logging:
   level:
     root: INFO
     org.springframework.security: DEBUG
+
+jwt:
+  secret: verysecuresecretkeyforjwtgenerationmustbeatleast256bit
+  expiration-ms: 3600000   # 1 час в миллисекундах

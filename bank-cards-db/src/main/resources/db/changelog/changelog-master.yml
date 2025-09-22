@@ -14,3 +14,8 @@ databaseChangeLog:
       author: igor.borzenkov
   - include:
       file: classpath:db/changelog/v1.0/03-add-expiration_date.yml
+  - changeSet:
+      id: add-version
+      author: igor.borzenkov
+  - include:
+      file: classpath:db/changelog/v1.0/04-add-version.yml

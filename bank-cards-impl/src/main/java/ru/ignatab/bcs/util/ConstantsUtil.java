@@ -2,6 +2,14 @@ package ru.ignatab.bcs.util;
 
 import lombok.experimental.UtilityClass;
 
+
+/**
+ * Утильный класс для хранения констант приложения.
+ * <p>
+ * Содержит сообщения об ошибках, регулярные выражения для валидации
+ * пароля и email, а также другие статические значения, используемые
+ * в бизнес-логике и валидации данных.
+ */
 @UtilityClass
 public class ConstantsUtil {
     public static final String USER_EXIST = "Пользователь с таким email уже существует";
