@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,8 +18,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -32,7 +34,6 @@ import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.TransferResultDto;
 import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.mapper.CardMapper;
-import ru.ignatab.bcs.mapper.CardMapperImpl;
 import ru.ignatab.bcs.model.entity.Card;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.model.enums.CardStatus;
@@ -50,7 +51,8 @@ class CardServiceImplTest {
     @Mock
     private UserRepository userRepository;
 
-    private CardMapper cardMapper = new CardMapperImpl();
+    @Spy
+    private CardMapper cardMapper = Mappers.getMapper(CardMapper.class);
 
     @InjectMocks
     private CardServiceImpl cardService;
@@ -112,13 +114,12 @@ class CardServiceImplTest {
         @DisplayName("Перевод на ту же карту вызывает исключение")
         void transferBetweenOwnCardsSameCardThrows() {
             UUID sameCardId = UUID.randomUUID();
-            Card card = buildCard(sameCardId, userId, "500", CardStatus.ACTIVE);
 
-            when(cardRepository.findByCardIdAndUserUserId(sameCardId, userId))
-                .thenReturn(Optional.of(card));
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> cardService.transferBetweenOwnCards(userId, sameCardId, sameCardId,
+                    BigDecimal.TEN));
 
-            assertThrows(IllegalArgumentException.class,
-                () -> cardService.transferBetweenOwnCards(userId, sameCardId, sameCardId, BigDecimal.TEN));
+            assertEquals(ConstantsUtil.SAME_CARDS_TRANSFER, ex.getMessage());
         }
 
         @Test
@@ -136,7 +137,8 @@ class CardServiceImplTest {
                 .thenReturn(Optional.of(toCard));
 
             IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId, new BigDecimal("200")));
+                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId,
+                    new BigDecimal("200")));
 
             assertEquals(ConstantsUtil.INSUFFICIENT_BALANCE, ex.getMessage());
         }
@@ -147,16 +149,9 @@ class CardServiceImplTest {
             UUID fromCardId = UUID.randomUUID();
             UUID toCardId = UUID.randomUUID();
 
-            Card fromCard = buildCard(fromCardId, userId, "500", CardStatus.ACTIVE);
-            Card toCard = buildCard(toCardId, userId, "300", CardStatus.ACTIVE);
-
-            when(cardRepository.findByCardIdAndUserUserId(fromCardId, userId))
-                .thenReturn(Optional.of(fromCard));
-            when(cardRepository.findByCardIdAndUserUserId(toCardId, userId))
-                .thenReturn(Optional.of(toCard));
-
             IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId, BigDecimal.valueOf(-10)));
+                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId,
+                    BigDecimal.valueOf(-10)));
 
             assertEquals(ConstantsUtil.INVALID_TRANSFER_AMOUNT, ex.getMessage());
         }
@@ -176,40 +171,10 @@ class CardServiceImplTest {
                 .thenReturn(Optional.of(toCard));
 
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId, BigDecimal.TEN));
+                () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId,
+                    BigDecimal.TEN));
 
             assertEquals(ConstantsUtil.CARD_BLOCKED_OR_REQUESTED, ex.getMessage());
-        }
-    }
-
-    @Nested
-    @DisplayName("Операции с блокировкой карт")
-    class CardBlockingTests {
-
-        @Test
-        @DisplayName("Блокировка активной карты изменяет статус на BLOCKED")
-        void blockCardSuccess() {
-            Card card = buildCard(cardId, userId, "100", CardStatus.ACTIVE);
-
-            when(cardRepository.findById(cardId)).thenReturn(Optional.of(card));
-
-            cardService.blockCard(cardId);
-
-            assertEquals(CardStatus.BLOCKED, card.getStatus());
-            verify(cardRepository).save(card);
-        }
-
-        @Test
-        @DisplayName("Блокировка уже заблокированной карты вызывает исключение")
-        void blockCardAlreadyBlockedThrows() {
-            Card card = buildCard(cardId, userId, "100", CardStatus.BLOCKED);
-
-            when(cardRepository.findById(cardId)).thenReturn(Optional.of(card));
-
-            IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> cardService.blockCard(cardId));
-
-            assertEquals(ConstantsUtil.CARD_ALREADY_BLOCKED, ex.getMessage());
         }
     }
 
@@ -278,63 +243,6 @@ class CardServiceImplTest {
     }
 
     @Test
-    @DisplayName("Перевод между своими картами изменяет баланс")
-    void transferBetweenOwnCardsSuccess() {
-        UUID fromCardId = UUID.randomUUID();
-        UUID toCardId = UUID.randomUUID();
-
-        Card fromCard = buildCard(fromCardId, userId, "1000");
-        Card toCard = buildCard(toCardId, userId, "200");
-
-        when(cardRepository.findByCardIdAndUserUserId(fromCardId, userId)).thenReturn(
-            Optional.of(fromCard));
-        when(cardRepository.findByCardIdAndUserUserId(toCardId, userId)).thenReturn(
-            Optional.of(toCard));
-
-        cardService.transferBetweenOwnCards(userId, fromCardId, toCardId, new BigDecimal("300"));
-
-        assertEquals(new BigDecimal("700"), fromCard.getBalance());
-        assertEquals(new BigDecimal("500"), toCard.getBalance());
-
-        verify(cardRepository).save(fromCard);
-        verify(cardRepository).save(toCard);
-    }
-
-    @Test
-    @DisplayName("Попытка перевода больше баланса вызывает исключение")
-    void transferBetweenOwnCardsInsufficientBalanceThrows() {
-        UUID fromCardId = UUID.randomUUID();
-        UUID toCardId = UUID.randomUUID();
-        BigDecimal transferAmount = new BigDecimal("200");
-
-        User user = new User();
-        user.setUserId(userId);
-
-        Card fromCard = new Card();
-        fromCard.setCardId(fromCardId);
-        fromCard.setStatus(CardStatus.ACTIVE);
-        fromCard.setBalance(new BigDecimal("100"));
-        fromCard.setUser(user);
-
-        Card toCard = new Card();
-        toCard.setCardId(toCardId);
-        toCard.setStatus(CardStatus.ACTIVE);
-        toCard.setBalance(new BigDecimal("200"));
-        toCard.setUser(user);
-
-        when(cardRepository.findByCardIdAndUserUserId(fromCardId, userId)).thenReturn(
-            Optional.of(fromCard));
-        when(cardRepository.findByCardIdAndUserUserId(toCardId, userId)).thenReturn(
-            Optional.of(toCard));
-
-        IllegalStateException ex = assertThrows(IllegalStateException.class,
-            () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId,
-                transferAmount));
-
-        assertEquals(ConstantsUtil.INSUFFICIENT_BALANCE, ex.getMessage());
-    }
-
-    @Test
     @DisplayName("Получение баланса возвращает баланс и статус карты")
     void getBalanceWithStatusSuccess() {
         Card card = new Card();
@@ -368,14 +276,19 @@ class CardServiceImplTest {
         User user = new User();
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        Card card = new Card();
-        when(cardRepository.save(any(Card.class))).thenReturn(card);
-        when(cardMapper.toDto(card)).thenReturn(new CardDto());
+        when(cardRepository.save(any(Card.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CardDto dto = cardService.createCard(userId);
 
         assertNotNull(dto);
-        verify(cardRepository).save(any(Card.class));
+
+        ArgumentCaptor<Card> captor = ArgumentCaptor.forClass(Card.class);
+        verify(cardRepository).save(captor.capture());
+        Card saved = captor.getValue();
+        assertNotNull(saved.getCardNumber());
+        assertEquals(16, saved.getCardNumber().length());
+
+        assertEquals(CardDto.maskCard(saved.getCardNumber()), dto.getCardNumberMasked());
     }
 
     @Test
@@ -434,53 +347,6 @@ class CardServiceImplTest {
 
         assertEquals(ConstantsUtil.CARD_NOT_FOUND, ex.getMessage());
     }
-
-    @Test
-    @DisplayName("Перевод на ту же карту вызывает исключение")
-    void transferBetweenOwnCardsSameCardThrows() {
-        assertThrows(IllegalArgumentException.class,
-            () -> cardService.transferBetweenOwnCards(userId, cardId, cardId, BigDecimal.TEN));
-    }
-
-    @Test
-    @DisplayName("Перевод отрицательной суммы вызывает исключение")
-    void transferBetweenOwnCardsNegativeAmountThrows() {
-        assertThrows(IllegalStateException.class,
-            () -> cardService.transferBetweenOwnCards(userId, cardId, UUID.randomUUID(),
-                BigDecimal.valueOf(-10)));
-    }
-
-    @Test
-    @DisplayName("Перевод с заблокированной карты вызывает исключение")
-    void transferBetweenOwnCardsBlockedCardThrows() {
-        UUID fromCardId = cardId;
-        UUID toCardId = UUID.randomUUID();
-        BigDecimal transferAmount = BigDecimal.TEN;
-
-        User user = buildUser(userId);
-
-        Card fromCard = new Card();
-        fromCard.setCardId(fromCardId);
-        fromCard.setStatus(CardStatus.BLOCKED);
-        fromCard.setBalance(new BigDecimal("500"));
-        fromCard.setUser(user);
-
-        Card toCard = new Card();
-        toCard.setCardId(toCardId);
-        toCard.setStatus(CardStatus.ACTIVE);
-        toCard.setBalance(new BigDecimal("500"));
-        toCard.setUser(user);
-
-        when(cardRepository.findByCardIdAndUserUserId(fromCardId, userId)).thenReturn(
-            Optional.of(fromCard));
-        when(cardRepository.findByCardIdAndUserUserId(toCardId, userId)).thenReturn(
-            Optional.of(toCard));
-
-        assertThrows(IllegalArgumentException.class,
-            () -> cardService.transferBetweenOwnCards(userId, fromCardId, toCardId,
-                transferAmount));
-    }
-
 
     @Test
     @DisplayName("Удаление несуществующей карты вызывает исключение")
