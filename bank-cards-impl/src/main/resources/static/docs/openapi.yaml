@@ -1,0 +1,550 @@
+openapi: 3.0.3
+info:
+  title: Bank Cards Service API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8089
+paths:
+
+  # ===== AuthController =====
+  /api/v1/auth/login:
+    post:
+      summary: Вход
+      description: Получение JWT токена для пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '400':
+          description: Некорректные данные
+
+  # ===== AdminController: Cards =====
+  /api/v1/admin/cards:
+    post:
+      summary: Создание карты
+      description: Администратор создаёт новую карту
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardCreateRequest'
+      responses:
+        '200':
+          description: Карта успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+        '400':
+          description: Некорректный запрос
+        '500':
+          description: Внутренняя ошибка сервера
+
+    get:
+      summary: Список всех карт
+      description: Администратор получает список всех карт
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+          description: Номер страницы
+        - in: query
+          name: size
+          schema:
+            type: integer
+          description: Размер страницы
+        - in: query
+          name: sort
+          schema:
+            type: string
+          description: Сортировка, например createdAt,desc
+      responses:
+        '200':
+          description: Список карт успешно получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardDto'
+
+  /api/v1/admin/cards/{cardId}/block:
+    post:
+      summary: Блокировка карты
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Карта успешно заблокирована
+        '404':
+          description: Карта не найдена
+
+  /api/v1/admin/cards/{cardId}/activate:
+    post:
+      summary: Активация карты
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Карта успешно активирована
+        '404':
+          description: Карта не найдена
+
+  /api/v1/admin/cards/{cardId}:
+    delete:
+      summary: Удаление карты
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Карта успешно удалена
+        '404':
+          description: Карта не найдена
+
+  /api/v1/admin/cards/request-block:
+    get:
+      summary: Карты с запросами на блокировку
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: size
+          schema:
+            type: integer
+        - in: query
+          name: sort
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Список карт со статусом REQUEST_BLOCK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardDto'
+
+  # ===== AdminController: Users =====
+  /api/v1/admin/users:
+    post:
+      summary: Создание пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateDto'
+      responses:
+        '200':
+          description: Пользователь успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          description: Некорректные данные пользователя
+        '409':
+          description: Пользователь с таким email уже существует
+
+    get:
+      summary: Список пользователей
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: size
+          schema:
+            type: integer
+        - in: query
+          name: sort
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Список пользователей успешно получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDto'
+
+  /api/v1/admin/users/{userId}:
+    get:
+      summary: Получить пользователя по ID
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Пользователь найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          description: Пользователь не найден
+
+  /api/v1/admin/users/by-email:
+    get:
+      summary: Получить пользователя по email
+      description: Администратор получает пользователя по указанному email
+      parameters:
+        - in: query
+          name: email
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Пользователь найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          description: Пользователь не найден
+
+    put:
+      summary: Обновление пользователя
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDto'
+      responses:
+        '200':
+          description: Пользователь успешно обновлен
+        '404':
+          description: Пользователь не найден
+
+    delete:
+      summary: Удаление пользователя
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Пользователь успешно удалён
+        '404':
+          description: Пользователь не найден
+
+  /api/v1/admin/{id}/change-password:
+    post:
+      summary: Смена пароля
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: oldPassword
+          schema:
+            type: string
+          required: true
+        - in: query
+          name: newPassword
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Пароль успешно изменён
+        '400':
+          description: Некорректный запрос или неверный старый пароль
+        '403':
+          description: Доступ запрещён
+        '404':
+          description: Пользователь не найден
+
+  # ===== UserController =====
+  /api/v1/user/cards:
+    get:
+      summary: Просмотр своих карт
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: size
+          schema:
+            type: integer
+        - in: query
+          name: sort
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Список карт текущего пользователя
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardDto'
+
+    post:
+      summary: Перевод между своими картами
+      parameters:
+        - in: query
+          name: fromCardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: toCardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: amount
+          required: true
+          schema:
+            type: number
+            format: double
+      responses:
+        '200':
+          description: Результат перевода
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResultDto'
+
+  /api/v1/user/cards/{cardId}/balance:
+    get:
+      summary: Просмотр баланса карты
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Баланс и статус карты
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BalanceResponse'
+
+  /api/v1/user/cards/{cardId}/block:
+    post:
+      summary: Запрос блокировки карты
+      parameters:
+        - in: path
+          name: cardId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Карта успешно заблокирована
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
+
+components:
+  schemas:
+    CardCreateRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+      required:
+        - userId
+
+    CardDto:
+      type: object
+      properties:
+        cardId:
+          type: string
+          format: uuid
+        cardNumberMasked:
+          type: string
+        userId:
+          type: string
+          format: uuid
+        expirationDate:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/CardStatus'
+        balance:
+          type: number
+          format: double
+      required:
+        - cardId
+        - cardNumberMasked
+        - userId
+        - expirationDate
+        - status
+        - balance
+
+    BalanceResponse:
+      type: object
+      properties:
+        balance:
+          type: number
+          format: double
+        status:
+          $ref: '#/components/schemas/CardStatus'
+      required:
+        - balance
+        - status
+
+    TransferResultDto:
+      type: object
+      properties:
+        fromCardId:
+          type: string
+          format: uuid
+        toCardId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: double
+        fromCardBalance:
+          type: number
+          format: double
+        toCardBalance:
+          type: number
+          format: double
+      required:
+        - fromCardId
+        - toCardId
+        - amount
+        - fromCardBalance
+        - toCardBalance
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    UserCreateDto:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+
+    UserDto:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - userId
+        - email
+        - firstName
+        - lastName
+        - role
+        - createdAt
+        - updatedAt
+
+    CardStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - BLOCKED
+        - REQUEST_BLOCK
+
+    UserRole:
+      type: string
+      enum:
+        - USER
+        - ADMIN

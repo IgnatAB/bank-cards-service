@@ -16,12 +16,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
+import ru.ignatab.bcs.exception.NotFoundException;
+import ru.ignatab.bcs.mapper.UserMapper;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.model.enums.UserRole;
 import ru.ignatab.bcs.repository.UserRepository;
@@ -31,7 +35,8 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * Тесты для сервиса {@link UserServiceImpl}, проверяющие операции над пользователями.
  * <p>
- * Включает кейсы создания/изменения/просмотра и удаления пользователя, а так же изменения пароля
+ * Включает кейсы создания/изменения/просмотра и удаления пользователя, а так же изменения
+ * пароля
  */
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
@@ -45,11 +50,16 @@ class UserServiceImplTest {
     @InjectMocks
     private UserServiceImpl userService;
 
+    @Spy
+    private UserMapper userMapper = Mappers.getMapper(UserMapper.class);
+
     private UUID userId;
 
     @BeforeEach
     void setUp() {
+
         userId = UUID.randomUUID();
+        userService = new UserServiceImpl(userRepository, passwordEncoder, userMapper);
     }
 
     @Nested
@@ -225,47 +235,59 @@ class UserServiceImplTest {
     class GetUserTests {
 
         @Test
-        @DisplayName("Получение пользователя по ID возвращает Optional")
-        void getUserByIdReturnsOptional() {
-            User user = mockUserFindById(userId);
+        @DisplayName("Получение пользователя по ID возвращает UserDto")
+        void getUserByIdSuccess() {
+            UUID userId = UUID.randomUUID();
+            String email = "test@example.com";
+            User user = createTestUser(userId, email);
 
-            Optional<User> result = userService.getUserById(userId);
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-            assertTrue(result.isPresent());
-            assertEquals(user, result.get());
+            UserDto result = userService.getUserById(userId);
+
+            assertNotNull(result);
+            assertEquals(user.getUserId(), result.userId());
+            assertEquals(user.getEmail(), result.email());
+            assertEquals(user.getFirstName(), result.firstName());
+            assertEquals(user.getLastName(), result.lastName());
+            assertEquals(user.getRole(), result.role());
         }
+    }
 
-        @Test
-        @DisplayName("Получение пользователя по несуществующему ID возвращает пустой Optional")
-        void getUserByIdEmptyOptional() {
-            when(userRepository.findById(userId)).thenReturn(Optional.empty());
+    @Test
+    @DisplayName("Получение пользователя по несуществующему ID выбрасывает NotFoundException")
+    void getUserByIdNotFound() {
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-            Optional<User> result = userService.getUserById(userId);
+        NotFoundException ex = assertThrows(NotFoundException.class,
+            () -> userService.getUserById(userId));
 
-            assertTrue(result.isEmpty());
-        }
+        assertTrue(ex.getMessage().contains(userId.toString()));
+    }
 
-        @Test
-        @DisplayName("Получение пользователя по email возвращает Optional")
-        void getUserByEmailReturnsOptional() {
-            User user = new User();
-            when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+    @Test
+    @DisplayName("Получение пользователя по email возвращает UserDto")
+    void getUserByEmailSuccess() {
+        UUID userId = UUID.randomUUID();
+        String email = "test@example.com";
+        User user = createTestUser(userId, email);
 
-            Optional<User> result = userService.getUserByEmail("test@example.com");
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
 
-            assertTrue(result.isPresent());
-            assertEquals(user, result.get());
-        }
+        UserDto result = userService.getUserByEmail(email);
 
-        @Test
-        @DisplayName("Получение пользователя по несуществующему email возвращает пустой Optional")
-        void getUserByEmailEmptyOptional() {
-            when(userRepository.findByEmail("notfound@example.com")).thenReturn(Optional.empty());
+        assertNotNull(result);
+        assertEquals(user.getUserId(), result.userId());
+        assertEquals(user.getEmail(), result.email());
+    }
 
-            Optional<User> result = userService.getUserByEmail("notfound@example.com");
+    @Test
+    @DisplayName("Получение пользователя по несуществующему email ловим NotFoundException")
+    void getUserByEmailNotFound() {
+        String email = "notfound@example.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-            assertTrue(result.isEmpty());
-        }
+        assertThrows(NotFoundException.class, () -> userService.getUserByEmail(email));
     }
 
 
@@ -277,6 +299,19 @@ class UserServiceImplTest {
 
     private void mockUserExistsByEmail(String email, boolean exists) {
         when(userRepository.existsByEmail(email)).thenReturn(exists);
+    }
+
+    private User createTestUser(UUID userId, String email) {
+        User user = new User();
+        user.setUserId(userId);
+        user.setEmail(email);
+        user.setFirstName("Иван");
+        user.setLastName("Иванов");
+        user.setRole(UserRole.USER);
+        user.setPassword("encodedPassword"); // можно добавить для тестов
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        return user;
     }
 
     private UserDto createTestUserDto() {

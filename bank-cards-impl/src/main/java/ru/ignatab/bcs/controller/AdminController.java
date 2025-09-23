@@ -44,11 +44,11 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * REST-контроллер для администраторов.
  * <p>
- * Предоставляет возможность управления картами и пользователями.
- * Все методы защищены ролью ADMIN, за исключением смены пароля, доступной и пользователю.
+ * Предоставляет возможность управления картами и пользователями. Все методы защищены ролью ADMIN,
+ * за исключением смены пароля, доступной и пользователю.
  * <p>
- * Использует сервисы {@link CardService} и {@link UserService} для бизнес-логики,
- * а также {@link UserMapper} для конвертации сущностей пользователей в DTO.
+ * Использует сервисы {@link CardService} и {@link UserService} для бизнес-логики, а также
+ * {@link UserMapper} для конвертации сущностей пользователей в DTO.
  */
 @RestController
 @RequestMapping("/api/v1/admin")
@@ -60,7 +60,6 @@ public class AdminController {
 
     private final CardService cardService;
     private final UserService userService;
-    private final UserMapper userMapper;
 
     @PostMapping("/cards")
     @Operation(summary = "Создание карты", description = "Администратор создаёт новую карту")
@@ -138,7 +137,7 @@ public class AdminController {
         @ApiResponse(responseCode = "409", description = "Пользователь с таким email уже существует",
             content = {@Content(schema = @Schema(implementation = ErrorResponse.class))})
     })
-    public User createUser(@RequestBody @Valid UserCreateDto userCreateDto) {
+    public UserDto createUser(@RequestBody @Valid UserCreateDto userCreateDto) {
         return userService.createUser(userCreateDto);
     }
 
@@ -150,7 +149,7 @@ public class AdminController {
         @ApiResponse(responseCode = "404", description = "Пользователь не найден")
     })
     @PutMapping("/users/{userId}")
-    public User updateUser(@PathVariable UUID userId, @RequestBody @Valid UserDto dto) {
+    public UserDto updateUser(@PathVariable UUID userId, @RequestBody @Valid UserDto dto) {
         return userService.updateUser(userId, dto);
     }
 
@@ -209,9 +208,7 @@ public class AdminController {
     })
     @GetMapping("/users/{userId}")
     public UserDto getUserById(@PathVariable UUID userId) {
-        return userService.getUserById(userId)
-            .map(userMapper::userToDto)
-            .orElseThrow(() -> new RuntimeException(ConstantsUtil.USER_NOT_FOUND));
+        return userService.getUserById(userId);
     }
 
     @Operation(summary = "Получить пользователя по email",
@@ -223,9 +220,7 @@ public class AdminController {
     })
     @GetMapping("/users/by-email")
     public UserDto getUserByEmail(@RequestParam @Email @NotBlank String email) {
-        return userService.getUserByEmail(email)
-            .map(userMapper::userToDto)
-            .orElseThrow(() -> new RuntimeException(ConstantsUtil.USER_NOT_FOUND));
+        return userService.getUserByEmail(email);
     }
 
 }

@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.security.JwtAuthenticationFilter;
 import ru.ignatab.bcs.service.impl.UserServiceImpl;
@@ -22,8 +23,8 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * Конфигурационный класс Spring Security.
  * <p>
- * Настраивает регистрацию, аутентификацию и авторизацию пользователей,
- * добавляет JWT фильтр и методы для работы с UserDetailsService.
+ * Настраивает регистрацию, аутентификацию и авторизацию пользователей, добавляет JWT фильтр и
+ * методы для работы с UserDetailsService.
  */
 @Configuration
 @EnableMethodSecurity
@@ -40,7 +41,8 @@ public class SecurityConfig {
                     "/",
                     "/api/v1/auth/login",
                     "/swagger-ui/**",
-                    "/v3/api-docs/**"
+                    "/v3/api-docs/**",
+                    "/docs/openapi.yaml"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
@@ -53,9 +55,8 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(UserServiceImpl userService) {
         return email -> {
-            User user = userService.getUserByEmail(email)
-                .orElseThrow(
-                    () -> new UsernameNotFoundException(ConstantsUtil.USER_NOT_FOUND + email));
+            User user = userService.getUserForLoginByEmail(email);
+
             return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getEmail())
                 .password(user.getPassword())

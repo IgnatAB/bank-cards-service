@@ -28,17 +28,25 @@ public interface UserService {
      * Получает пользователя по его уникальному идентификатору.
      *
      * @param userId уникальный идентификатор пользователя
-     * @return {@link Optional} с пользователем, если найден
+     * @return {@link UserDto} с пользователем, если найден
      */
-    Optional<User> getUserById(UUID userId);
+    UserDto getUserById(UUID userId);
+
+    /**
+     * Получает Дто пользователя по его email.
+     *
+     * @param email email пользователя
+     * @return {@link UserDto} с пользователем, если найден
+     */
+    UserDto getUserByEmail(String email);
 
     /**
      * Получает пользователя по его email.
-     *
+     * Используется для логина.
      * @param email email пользователя
-     * @return {@link Optional} с пользователем, если найден
+     * @return {@link User} с пользователем, если найден
      */
-    Optional<User> getUserByEmail(String email);
+    User getUserForLoginByEmail(String email);
 
     /**
      * Получает всех пользователей с поддержкой постраничного вывода.

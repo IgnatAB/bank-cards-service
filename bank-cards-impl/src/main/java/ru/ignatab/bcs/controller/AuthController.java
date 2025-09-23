@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ru.ignatab.bcs.dto.LoginRequest;
+import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.impl.UserServiceImpl;
@@ -37,8 +38,7 @@ public class AuthController {
             new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
 
-        User user = userService.getUserByEmail(request.email())
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+        User user = userService.getUserForLoginByEmail(request.email());
 
         String token = jwtTokenUtil.generateToken(user.getUserId(), user.getRole().name());
 
