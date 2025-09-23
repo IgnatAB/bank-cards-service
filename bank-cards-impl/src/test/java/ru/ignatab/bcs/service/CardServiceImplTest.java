@@ -42,6 +42,13 @@ import ru.ignatab.bcs.repository.UserRepository;
 import ru.ignatab.bcs.service.impl.CardServiceImpl;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+
+/**
+ * Тесты для сервиса {@link CardServiceImpl}, проверяющие операции над картами.
+ * <p>
+ * Включает кейсы создания/изменения/просмотра и удаления карт с учетом статусов,
+ * а так же проверки транзакции между картами одного пользователя
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CardService тесты")
 class CardServiceImplTest {
