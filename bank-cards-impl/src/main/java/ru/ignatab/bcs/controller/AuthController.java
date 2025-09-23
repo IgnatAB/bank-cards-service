@@ -13,13 +13,12 @@ import ru.ignatab.bcs.dto.LoginRequest;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.impl.UserServiceImpl;
-import ru.ignatab.bcs.util.ConstantsUtil;
 
 /**
  * REST-контроллер для аутентификации пользователей.
  * <p>
- * Предоставляет метод для получения JWT токена по email и паролю.
- * Использует сервис {@link UserServiceImpl} и {@link JwtTokenUtil}.
+ * Предоставляет метод для получения JWT токена по email и паролю. Использует сервис
+ * {@link UserServiceImpl} и {@link JwtTokenUtil}.
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -37,8 +36,7 @@ public class AuthController {
             new UsernamePasswordAuthenticationToken(request.email(), request.password())
         );
 
-        User user = userService.getUserByEmail(request.email())
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+        User user = userService.getUserForLoginByEmail(request.email());
 
         String token = jwtTokenUtil.generateToken(user.getUserId(), user.getRole().name());
 

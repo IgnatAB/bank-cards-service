@@ -16,9 +16,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Фильтр аутентификации JWT для Spring Security.
  * <p>
- * Перехватывает каждый HTTP-запрос, извлекает JWT токен из заголовка "Authorization",
- * проверяет его валидность и устанавливает аутентификацию пользователя
- * в {@link SecurityContextHolder}, если токен корректен.
+ * Перехватывает каждый HTTP-запрос, извлекает JWT токен из заголовка "Authorization", проверяет его
+ * валидность и устанавливает аутентификацию пользователя в {@link SecurityContextHolder}, если
+ * токен корректен.
  */
 @Component
 @RequiredArgsConstructor
@@ -30,14 +30,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /**
      * Основной метод фильтрации HTTP-запроса.
      * <p>
-     * Извлекает токен из заголовка "Authorization", проверяет его и, если валиден,
-     * создает объект аутентификации с ролью пользователя и помещает его в SecurityContext.
+     * Извлекает токен из заголовка "Authorization", проверяет его и, если валиден, создает объект
+     * аутентификации с ролью пользователя и помещает его в SecurityContext.
      *
-     * @param request  HTTP-запрос
-     * @param response HTTP-ответ
+     * @param request     HTTP-запрос
+     * @param response    HTTP-ответ
      * @param filterChain цепочка фильтров
      * @throws ServletException исключение сервлета
-     * @throws IOException ошибка ввода-вывода
+     * @throws IOException      ошибка ввода-вывода
      */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
