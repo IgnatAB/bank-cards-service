@@ -71,7 +71,7 @@ public class CardServiceImpl implements CardService {
         UUID fromCardId,
         UUID toCardId,
         BigDecimal amount) {
-        // 1. Проверки параметров (раньше базы)
+
         if (fromCardId.equals(toCardId)) {
             throw new IllegalArgumentException(ConstantsUtil.SAME_CARDS_TRANSFER);
         }
@@ -80,7 +80,6 @@ public class CardServiceImpl implements CardService {
         }
 
         try {
-            // 2. Загрузка карт
             Card fromCard = cardRepository.findByCardIdAndUserUserId(fromCardId, userId)
                 .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
             Card toCard = cardRepository.findByCardIdAndUserUserId(toCardId, userId)
@@ -133,7 +132,7 @@ public class CardServiceImpl implements CardService {
             .cardId(UUID.randomUUID())
             .cardNumber(cardNumber)
             .user(user)
-            .balance(BigDecimal.ZERO)
+            .balance(BigDecimal.valueOf(100))
             .status(CardStatus.ACTIVE)
             .expirationDate(expirationDate)
             .build();

@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-index-cards-user-id
+      author: igor.borzenkov
+      changes:
+        - sqlFile:
+            path: classpath:db/changelog/v1.0/sql/05-add-index-cards.sql

@@ -7,13 +7,14 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
  * Аспект для логирования действий администратора.
  * <p>
  * Логирует вызовы всех методов AdminController перед их выполнением,
- * включая идентификатор администратора (Authentication.getName()) и аргументы метода.
+ * включая идентификатор (id) администратора и аргументы метода.
  */
 @Aspect
 @Component
@@ -26,11 +27,7 @@ public class AdminActionLoggingAspect {
 
     @Before("adminControllerMethods() && execution(* *(..))")
     public void logBefore(JoinPoint joinPoint) {
-        Authentication auth = Arrays.stream(joinPoint.getArgs())
-            .filter(a -> a instanceof Authentication)
-            .map(a -> (Authentication) a)
-            .findFirst()
-            .orElse(null);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         String username = auth != null ? auth.getName() : "unknown";
 

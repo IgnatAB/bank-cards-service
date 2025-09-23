@@ -294,7 +294,7 @@ class CardServiceImplTest {
         Card saved = captor.getValue();
         assertNotNull(saved.getCardNumber());
         assertEquals(16, saved.getCardNumber().length());
-
+        assertEquals(BigDecimal.valueOf(100), saved.getBalance());
         assertEquals(CardDto.maskCard(saved.getCardNumber()), dto.getCardNumberMasked());
     }
 

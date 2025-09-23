@@ -19,3 +19,8 @@ databaseChangeLog:
       author: igor.borzenkov
   - include:
       file: classpath:db/changelog/v1.0/04-add-version.yml
+  - changeSet:
+      id: add-index-cards.yml
+      author: igor.borzenkov
+  - include:
+      file: classpath:db/changelog/v1.0/05-add-index-cards.yml

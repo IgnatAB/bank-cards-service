@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -140,6 +142,18 @@ public class AdminController {
         return userService.createUser(userCreateDto);
     }
 
+
+    @Operation(summary = "Обновить пользователя",
+        description = "Администратор может изменить только имя, фамилию и роль")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Пользователь успешно обновлен"),
+        @ApiResponse(responseCode = "404", description = "Пользователь не найден")
+    })
+    @PutMapping("/users/{userId}")
+    public User updateUser(@PathVariable UUID userId, @RequestBody @Valid UserDto dto) {
+        return userService.updateUser(userId, dto);
+    }
+
     @DeleteMapping("/users/{userId}")
     @Operation(summary = "Удаление пользователя", description = "Администратор удаляет пользователя")
     @ApiResponses(value = {
@@ -200,14 +214,18 @@ public class AdminController {
             .orElseThrow(() -> new RuntimeException(ConstantsUtil.USER_NOT_FOUND));
     }
 
-    @Operation(summary = "Обновить пользователя",
-        description = "Администратор может изменить только имя, фамилию и роль")
+    @Operation(summary = "Получить пользователя по email",
+        description = "Администратор получает пользователя по указанному email")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Пользователь успешно обновлен"),
-        @ApiResponse(responseCode = "404", description = "Пользователь не найден")
+        @ApiResponse(responseCode = "200", description = "Пользователь найден"),
+        @ApiResponse(responseCode = "404", description = "Пользователь не найден",
+            content = {@Content(schema = @Schema(implementation = ErrorResponse.class))})
     })
-    @PutMapping("/users/{userId}")
-    public User updateUser(@PathVariable UUID userId, @RequestBody @Valid UserDto dto) {
-        return userService.updateUser(userId, dto);
+    @GetMapping("/users/by-email")
+    public UserDto getUserByEmail(@RequestParam @Email @NotBlank String email) {
+        return userService.getUserByEmail(email)
+            .map(userMapper::userToDto)
+            .orElseThrow(() -> new RuntimeException(ConstantsUtil.USER_NOT_FOUND));
     }
+
 }
