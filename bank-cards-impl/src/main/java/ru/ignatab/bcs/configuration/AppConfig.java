@@ -11,6 +11,12 @@ import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.model.enums.UserRole;
 import ru.ignatab.bcs.repository.UserRepository;
 
+
+/**
+ * Конфигурационный класс приложения.
+ * <p>
+ * Содержит бин для инициализации администратора при первом запуске приложения.
+ */
 @Slf4j
 @Configuration
 @RequiredArgsConstructor
@@ -19,9 +25,6 @@ public class AppConfig {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    /**
-     * Инициализация администратора при первом запуске приложения
-     */
     @Bean
     public CommandLineRunner initAdmin() {
         return args -> {

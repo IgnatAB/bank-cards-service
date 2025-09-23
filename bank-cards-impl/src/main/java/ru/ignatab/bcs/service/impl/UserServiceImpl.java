@@ -18,7 +18,14 @@ import ru.ignatab.bcs.service.UserService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
 /**
- * Реализация интерфейса {@linkplain UserService}. Предоставляет методы для работы с пользователями
+ * Реализация сервиса {@link UserService} для управления пользователями.
+ * <p>
+ * Предоставляет методы для создания, обновления, удаления пользователей,
+ * получения информации о пользователях и изменения пароля.
+ * <p>
+ * Использует {@link UserRepository} для работы с базой данных,
+ * {@link PasswordEncoder} для безопасного хэширования паролей
+ * и {@link UserMapper} для преобразования сущностей в DTO.
  */
 @Service
 @RequiredArgsConstructor

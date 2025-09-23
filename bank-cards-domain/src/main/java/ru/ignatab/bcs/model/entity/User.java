@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -22,7 +23,10 @@ import org.hibernate.type.SqlTypes;
 import ru.ignatab.bcs.model.enums.UserRole;
 
 /**
- * Пользователь сервиса.
+ * Сущность пользователя сервиса.
+ * <p>
+ * Содержит информацию о логине, пароле, роли,
+ * а также даты создания и обновления.
  */
 @Getter
 @Setter
@@ -61,5 +65,9 @@ public class User {
     @Column(nullable = false)
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
 }
