@@ -61,17 +61,14 @@ paths:
           name: page
           schema:
             type: integer
-          description: Номер страницы
         - in: query
           name: size
           schema:
             type: integer
-          description: Размер страницы
         - in: query
           name: sort
           schema:
             type: string
-          description: Сортировка, например createdAt,desc
       responses:
         '200':
           description: Список карт успешно получен
@@ -223,6 +220,46 @@ paths:
         '404':
           description: Пользователь не найден
 
+    put:
+      summary: Обновление пользователя
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDto'
+      responses:
+        '200':
+          description: Пользователь успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          description: Пользователь не найден
+
+    delete:
+      summary: Удаление пользователя
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Пользователь успешно удалён
+        '404':
+          description: Пользователь не найден
+
   /api/v1/admin/users/by-email:
     get:
       summary: Получить пользователя по email
@@ -244,42 +281,6 @@ paths:
         '404':
           description: Пользователь не найден
 
-    put:
-      summary: Обновление пользователя
-      parameters:
-        - in: path
-          name: userId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserDto'
-      responses:
-        '200':
-          description: Пользователь успешно обновлен
-        '404':
-          description: Пользователь не найден
-
-    delete:
-      summary: Удаление пользователя
-      parameters:
-        - in: path
-          name: userId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Пользователь успешно удалён
-        '404':
-          description: Пользователь не найден
-
   /api/v1/admin/{id}/change-password:
     post:
       summary: Смена пароля
@@ -292,14 +293,14 @@ paths:
             format: uuid
         - in: query
           name: oldPassword
+          required: true
           schema:
             type: string
-          required: true
         - in: query
           name: newPassword
+          required: true
           schema:
             type: string
-          required: true
       responses:
         '200':
           description: Пароль успешно изменён
@@ -436,115 +437,3 @@ components:
         - cardId
         - cardNumberMasked
         - userId
-        - expirationDate
-        - status
-        - balance
-
-    BalanceResponse:
-      type: object
-      properties:
-        balance:
-          type: number
-          format: double
-        status:
-          $ref: '#/components/schemas/CardStatus'
-      required:
-        - balance
-        - status
-
-    TransferResultDto:
-      type: object
-      properties:
-        fromCardId:
-          type: string
-          format: uuid
-        toCardId:
-          type: string
-          format: uuid
-        amount:
-          type: number
-          format: double
-        fromCardBalance:
-          type: number
-          format: double
-        toCardBalance:
-          type: number
-          format: double
-      required:
-        - fromCardId
-        - toCardId
-        - amount
-        - fromCardBalance
-        - toCardBalance
-
-    LoginRequest:
-      type: object
-      properties:
-        email:
-          type: string
-        password:
-          type: string
-      required:
-        - email
-        - password
-
-    UserCreateDto:
-      type: object
-      properties:
-        email:
-          type: string
-        password:
-          type: string
-        firstName:
-          type: string
-        lastName:
-          type: string
-        role:
-          $ref: '#/components/schemas/UserRole'
-      required:
-        - email
-        - password
-        - firstName
-        - lastName
-
-    UserDto:
-      type: object
-      properties:
-        userId:
-          type: string
-          format: uuid
-        email:
-          type: string
-        firstName:
-          type: string
-        lastName:
-          type: string
-        role:
-          $ref: '#/components/schemas/UserRole'
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-      required:
-        - userId
-        - email
-        - firstName
-        - lastName
-        - role
-        - createdAt
-        - updatedAt
-
-    CardStatus:
-      type: string
-      enum:
-        - ACTIVE
-        - BLOCKED
-        - REQUEST_BLOCK
-
-    UserRole:
-      type: string
-      enum:
-        - USER
-        - ADMIN
