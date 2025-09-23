@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,8 +34,8 @@ import ru.ignatab.bcs.dto.CardCreateRequest;
 import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
+import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.mapper.UserMapper;
-import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.model.enums.UserRole;
 import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.CardService;
@@ -134,7 +134,6 @@ class AdminControllerTest {
     @WithMockUser(roles = "ADMIN")
     void getUserByEmailSuccess() throws Exception {
         String email = "test@example.com";
-        User user = new User();
         UserDto userDto = new UserDto(
             UUID.randomUUID(),
             email,
@@ -145,8 +144,7 @@ class AdminControllerTest {
             LocalDateTime.now()
         );
 
-        when(userService.getUserByEmail(email)).thenReturn(Optional.of(user));
-        when(userMapper.userToDto(user)).thenReturn(userDto);
+        when(userService.getUserByEmail(email)).thenReturn(userDto);
 
         mockMvc.perform(get("/api/v1/admin/users/by-email")
                 .with(csrf())
@@ -155,7 +153,6 @@ class AdminControllerTest {
             .andExpect(content().json(objectMapper.writeValueAsString(userDto)));
 
         verify(userService).getUserByEmail(email);
-        verify(userMapper).userToDto(user);
     }
 
     @Test
@@ -164,16 +161,19 @@ class AdminControllerTest {
     void getUserByEmailNotFound() throws Exception {
         String email = "notfound@example.com";
 
-        when(userService.getUserByEmail(email)).thenReturn(Optional.empty());
+        when(userService.getUserByEmail(email))
+            .thenThrow(new NotFoundException(ConstantsUtil.USER_NOT_FOUND));
 
         mockMvc.perform(get("/api/v1/admin/users/by-email")
                 .with(csrf())
                 .param("email", email))
-            .andExpect(status().isInternalServerError()) // RuntimeException приводит к 500
+            .andExpect(status().isNotFound())
             .andExpect(
-                result -> assertTrue(result.getResolvedException() instanceof RuntimeException))
-            .andExpect(result -> assertEquals(
-                ConstantsUtil.USER_NOT_FOUND, result.getResolvedException().getMessage()));
+                result -> assertTrue(result.getResolvedException() instanceof NotFoundException))
+            .andExpect(
+                result -> assertEquals(
+                    ConstantsUtil.USER_NOT_FOUND,
+                    Objects.requireNonNull(result.getResolvedException()).getMessage()));
 
         verify(userService).getUserByEmail(email);
     }

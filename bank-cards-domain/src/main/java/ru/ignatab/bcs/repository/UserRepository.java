@@ -20,7 +20,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * @param email электронная почта пользователя
      * @return {@link Optional} с найденным пользователем или пустой, если пользователь не найден
      */
-   Optional<User> findByEmail(String email);
+    Optional<User> findByEmail(String email);
 
     /**
      * Проверка существования пользователя с указанным email.
