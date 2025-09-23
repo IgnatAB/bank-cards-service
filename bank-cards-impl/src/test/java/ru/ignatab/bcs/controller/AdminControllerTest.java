@@ -1,5 +1,7 @@
 package ru.ignatab.bcs.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
@@ -9,10 +11,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,10 +35,28 @@ import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
 import ru.ignatab.bcs.mapper.UserMapper;
+import ru.ignatab.bcs.model.entity.User;
+import ru.ignatab.bcs.model.enums.UserRole;
 import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.service.UserService;
+import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * Unit-тесты для {@link AdminController} с использованием {@link MockMvc}.
+ * <p>
+ * Проверяются основные эндпоинты администратора:
+ * <ul>
+ *     <li>Создание, блокировка и активация карт</li>
+ *     <li>Получение всех карт и карт </li>
+ *     <li>Создание, обновление и удаление пользователей</li>
+ *     <li>Смена пароля текущим пользователем</li>
+ *     <li>Получение пользователя по email</li>
+ * </ul>
+ * <p>
+ * Тесты используют {@link MockBean} для {@link CardService}, {@link UserService} и {@link UserMapper}.
+ * {@link JwtTokenUtil} нужен для корректного запуска контекста.
+ */
 @WebMvcTest(AdminController.class)
 class AdminControllerTest {
 
@@ -104,6 +127,55 @@ class AdminControllerTest {
             .andExpect(status().isOk());
 
         verify(cardService).getAllCards(any());
+    }
+
+    @Test
+    @DisplayName("Получение пользователя по email")
+    @WithMockUser(roles = "ADMIN")
+    void getUserByEmailSuccess() throws Exception {
+        String email = "test@example.com";
+        User user = new User();
+        UserDto userDto = new UserDto(
+            UUID.randomUUID(),
+            email,
+            "Иван",
+            "Иванов",
+            UserRole.USER,
+            LocalDateTime.now(),
+            LocalDateTime.now()
+        );
+
+        when(userService.getUserByEmail(email)).thenReturn(Optional.of(user));
+        when(userMapper.userToDto(user)).thenReturn(userDto);
+
+        mockMvc.perform(get("/api/v1/admin/users/by-email")
+                .with(csrf())
+                .param("email", email))
+            .andExpect(status().isOk())
+            .andExpect(content().json(objectMapper.writeValueAsString(userDto)));
+
+        verify(userService).getUserByEmail(email);
+        verify(userMapper).userToDto(user);
+    }
+
+    @Test
+    @DisplayName("Получение пользователя по email, пользователь не найден")
+    @WithMockUser(roles = "ADMIN")
+    void getUserByEmailNotFound() throws Exception {
+        String email = "notfound@example.com";
+
+        when(userService.getUserByEmail(email)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/v1/admin/users/by-email")
+                .with(csrf())
+                .param("email", email))
+            .andExpect(status().isInternalServerError()) // RuntimeException приводит к 500
+            .andExpect(
+                result -> assertTrue(result.getResolvedException() instanceof RuntimeException))
+            .andExpect(result -> assertEquals(
+                ConstantsUtil.USER_NOT_FOUND, result.getResolvedException().getMessage()));
+
+        verify(userService).getUserByEmail(email);
     }
 
     @Test

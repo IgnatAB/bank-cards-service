@@ -5,7 +5,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 /**
- * Контроллер для отображения стартовой страницы с вводной информацией
+ * Контроллер для отображения главной страницы веб-приложения.
+ * <p>
+ * Добавляет в модель данные для демонстрационного входа и ссылку на Swagger UI.
  */
 @Controller
 public class HomeController {

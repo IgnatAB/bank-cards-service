@@ -14,7 +14,10 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 
 
 /**
- * DTO для создания пользователей админом
+ * DTO для создания нового пользователя.
+ * <p>
+ * Содержит email, пароль, имя, фамилию и роль пользователя.
+ * Поля валидируются аннотациями {@link NotBlank}, {@link Email} и {@link Pattern}.
  */
 @Getter
 @Setter

@@ -8,19 +8,68 @@ import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
 import ru.ignatab.bcs.model.entity.User;
 
+/**
+ * Сервис для управления пользователями.
+ * <p>
+ * Предоставляет методы для создания, обновления, получения и удаления пользователей,
+ * а также для изменения пароля.
+ */
 public interface UserService {
 
+    /**
+     * Создает нового пользователя на основе переданного DTO.
+     *
+     * @param dto объект с данными нового пользователя
+     * @return созданный пользователь {@link User}
+     */
     User createUser(UserCreateDto dto);
 
+    /**
+     * Получает пользователя по его уникальному идентификатору.
+     *
+     * @param userId уникальный идентификатор пользователя
+     * @return {@link Optional} с пользователем, если найден
+     */
     Optional<User> getUserById(UUID userId);
 
+    /**
+     * Получает пользователя по его email.
+     *
+     * @param email email пользователя
+     * @return {@link Optional} с пользователем, если найден
+     */
     Optional<User> getUserByEmail(String email);
 
+    /**
+     * Получает всех пользователей с поддержкой постраничного вывода.
+     *
+     * @param pageable объект с параметрами пагинации
+     * @return {@link Page} с {@link UserDto} пользователей
+     */
     Page<UserDto> getAllUsers(Pageable pageable);
 
+    /**
+     * Обновляет данные существующего пользователя.
+     *
+     * @param userId уникальный идентификатор пользователя
+     * @param dto объект с обновленными данными пользователя
+     * @return обновленный пользователь {@link User}
+     */
     User updateUser(UUID userId, UserDto dto);
 
+    /**
+     * Удаляет пользователя по его уникальному идентификатору.
+     *
+     * @param userId уникальный идентификатор пользователя
+     */
     void deleteUser(UUID userId);
 
+    /**
+     * Изменяет пароль пользователя.
+     *
+     * @param userId уникальный идентификатор пользователя
+     * @param oldPassword старый пароль
+     * @param newPassword новый пароль
+     */
     void changePassword(UUID userId, String oldPassword, String newPassword);
 }

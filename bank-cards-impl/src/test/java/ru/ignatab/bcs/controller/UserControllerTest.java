@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -30,14 +29,26 @@ import ru.ignatab.bcs.model.enums.CardStatus;
 import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.CardService;
 
+/**
+ * Unit-тесты для {@link UserController} с использованием {@link MockMvc}.
+ * <p>
+ * Проверяются основные действия пользователя:
+ * <ul>
+ *     <li>Получение всех карт текущего пользователя</li>
+ *     <li>Запрос блокировки карты текущим пользователем</li>
+ *     <li>Перевод средств между своими картами</li>
+ *     <li>Получение баланса конкретной карты</li>
+ * </ul>
+ * <p>
+ * Тесты используют {@link MockBean} для {@link CardService} и {@link JwtTokenUtil}.
+ * {@link JwtTokenUtil} нужен для корректной загрузки контекста.
+ */
 @WebMvcTest(UserController.class)
 class UserControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
 
     @MockBean
     private JwtTokenUtil jwtTokenUtil;

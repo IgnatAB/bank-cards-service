@@ -3,16 +3,19 @@ package ru.ignatab.bcs.service.impl;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Random;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.ignatab.bcs.dto.BalanceResponse;
 import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.TransferResultDto;
+import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.mapper.CardMapper;
 import ru.ignatab.bcs.model.entity.Card;
 import ru.ignatab.bcs.model.entity.User;
@@ -23,9 +26,14 @@ import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
 /**
- * Реализация интерфейса {@linkplain CardService}. Предоставляет методы для работы с
- * картами пользователей
- *
+ * Реализация интерфейса {@link CardService}.
+ * <p>
+ * Предоставляет методы для работы с банковскими картами пользователей:
+ * создание, блокировка, активация, удаление, переводы между картами,
+ * а также получение баланса и списка карт с поддержкой пагинации.
+ * <p>
+ * Использует {@link CardRepository} и {@link UserRepository} для работы с базой данных,
+ * {@link CardMapper} для преобразования сущностей в DTO.
  */
 @Service
 @RequiredArgsConstructor
@@ -46,7 +54,7 @@ public class CardServiceImpl implements CardService {
     @Transactional
     public CardDto requestBlockCard(UUID userId, UUID cardId) {
         Card card = cardRepository.findByCardIdAndUserUserId(cardId, userId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
 
         if (card.getStatus() == CardStatus.BLOCKED
             || card.getStatus() == CardStatus.REQUEST_BLOCK) {
@@ -59,56 +67,62 @@ public class CardServiceImpl implements CardService {
 
     @Override
     @Transactional
-    public TransferResultDto transferBetweenOwnCards(UUID userId, UUID fromCardId, UUID toCardId,
+    public TransferResultDto transferBetweenOwnCards(UUID userId,
+        UUID fromCardId,
+        UUID toCardId,
         BigDecimal amount) {
+
         if (fromCardId.equals(toCardId)) {
             throw new IllegalArgumentException(ConstantsUtil.SAME_CARDS_TRANSFER);
         }
-
-        Card fromCard = cardRepository.findByCardIdAndUserUserId(fromCardId, userId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
-
-        Card toCard = cardRepository.findByCardIdAndUserUserId(toCardId, userId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
-
-        if (fromCard.getStatus() != CardStatus.ACTIVE || toCard.getStatus() != CardStatus.ACTIVE) {
-            throw new IllegalArgumentException(ConstantsUtil.CARD_BLOCKED_OR_REQUESTED);
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException(ConstantsUtil.INVALID_TRANSFER_AMOUNT);
         }
 
-        if (fromCard.getBalance().compareTo(amount) < 0) {
-            throw new IllegalArgumentException(ConstantsUtil.INSUFFICIENT_BALANCE);
+        try {
+            Card fromCard = cardRepository.findByCardIdAndUserUserId(fromCardId, userId)
+                .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
+            Card toCard = cardRepository.findByCardIdAndUserUserId(toCardId, userId)
+                .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
+
+            validateCards(userId, fromCard, toCard);
+
+            if (fromCard.getBalance().compareTo(amount) < 0) {
+                throw new IllegalStateException(ConstantsUtil.INSUFFICIENT_BALANCE);
+            }
+
+            fromCard.setBalance(fromCard.getBalance().subtract(amount));
+            toCard.setBalance(toCard.getBalance().add(amount));
+
+            cardRepository.save(fromCard);
+            cardRepository.save(toCard);
+
+            return new TransferResultDto(
+                fromCardId,
+                toCardId,
+                amount,
+                fromCard.getBalance(),
+                toCard.getBalance()
+            );
+        } catch (ObjectOptimisticLockingFailureException e) {
+            throw new IllegalStateException(ConstantsUtil.CARD_BALANCE_OPTIMISTIC_LOCK_ERROR, e);
         }
-
-        fromCard.setBalance(fromCard.getBalance().subtract(amount));
-        toCard.setBalance(toCard.getBalance().add(amount));
-
-        cardRepository.save(fromCard);
-        cardRepository.save(toCard);
-
-        return new TransferResultDto(
-            fromCardId,
-            toCardId,
-            amount,
-            fromCard.getBalance(),
-            toCard.getBalance()
-        );
     }
 
     @Override
     @Transactional(readOnly = true)
     public BalanceResponse getBalanceWithStatus(UUID userId, UUID cardId) {
         Card card = cardRepository.findByCardIdAndUserUserId(cardId, userId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
 
         return new BalanceResponse(card.getBalance(), card.getStatus());
     }
 
-    // Методы для администратора
     @Override
     @Transactional
     public CardDto createCard(UUID userId) {
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.USER_NOT_FOUND));
 
         String cardNumber = generateCardNumber();
         LocalDateTime now = LocalDateTime.now();
@@ -118,7 +132,7 @@ public class CardServiceImpl implements CardService {
             .cardId(UUID.randomUUID())
             .cardNumber(cardNumber)
             .user(user)
-            .balance(BigDecimal.ZERO)
+            .balance(BigDecimal.valueOf(100))
             .status(CardStatus.ACTIVE)
             .expirationDate(expirationDate)
             .build();
@@ -130,19 +144,18 @@ public class CardServiceImpl implements CardService {
      * Генерация случайного 16-значного номера карты
      */
     private String generateCardNumber() {
-        Random random = new Random();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 16; i++) {
-            sb.append(random.nextInt(10));
-        }
-        return sb.toString();
+        return RandomStringUtils.randomNumeric(16);
     }
 
     @Override
     @Transactional
     public void blockCard(UUID cardId) {
         Card card = cardRepository.findById(cardId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
+        if (card.getStatus() == CardStatus.BLOCKED || card.getStatus() == CardStatus.REQUEST_BLOCK) {
+            throw new IllegalArgumentException(ConstantsUtil.CARD_BLOCKED_OR_REQUESTED);
+        }
+
         card.setStatus(CardStatus.BLOCKED);
         cardRepository.save(card);
     }
@@ -151,7 +164,7 @@ public class CardServiceImpl implements CardService {
     @Transactional
     public void activateCard(UUID cardId) {
         Card card = cardRepository.findById(cardId)
-            .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND));
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
         card.setStatus(CardStatus.ACTIVE);
         cardRepository.save(card);
     }
@@ -160,7 +173,7 @@ public class CardServiceImpl implements CardService {
     @Transactional
     public void deleteCard(UUID cardId) {
         if (!cardRepository.existsById(cardId)) {
-            throw new IllegalArgumentException(ConstantsUtil.CARD_NOT_FOUND);
+            throw new NotFoundException(ConstantsUtil.CARD_NOT_FOUND);
         }
         cardRepository.deleteById(cardId);
     }
@@ -178,4 +191,20 @@ public class CardServiceImpl implements CardService {
         return cardRepository.findAllByStatus(CardStatus.REQUEST_BLOCK, pageable)
             .map(cardMapper::toDto);
     }
+
+    /**
+     * Проверяет, что карты принадлежат пользователю и находятся в активном статусе.
+     */
+    private void validateCards(UUID userId, Card fromCard, Card toCard) {
+        if (!fromCard.getUser().getUserId().equals(userId) ||
+            !toCard.getUser().getUserId().equals(userId)) {
+            throw new IllegalArgumentException(ConstantsUtil.CARD_NOT_OWNED_BY_USER);
+        }
+
+        if (fromCard.getStatus() != CardStatus.ACTIVE ||
+            toCard.getStatus() != CardStatus.ACTIVE) {
+            throw new IllegalArgumentException(ConstantsUtil.CARD_BLOCKED_OR_REQUESTED);
+        }
+    }
+
 }
