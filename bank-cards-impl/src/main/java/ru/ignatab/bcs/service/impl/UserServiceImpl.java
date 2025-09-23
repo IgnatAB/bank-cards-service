@@ -1,6 +1,5 @@
 package ru.ignatab.bcs.service.impl;
 
-import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -10,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
+import ru.ignatab.bcs.exception.NotFoundException;
 import ru.ignatab.bcs.mapper.UserMapper;
 import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.model.enums.UserRole;
@@ -20,12 +20,11 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * Реализация сервиса {@link UserService} для управления пользователями.
  * <p>
- * Предоставляет методы для создания, обновления, удаления пользователей,
- * получения информации о пользователях и изменения пароля.
+ * Предоставляет методы для создания, обновления, удаления пользователей, получения информации о
+ * пользователях и изменения пароля.
  * <p>
- * Использует {@link UserRepository} для работы с базой данных,
- * {@link PasswordEncoder} для безопасного хэширования паролей
- * и {@link UserMapper} для преобразования сущностей в DTO.
+ * Использует {@link UserRepository} для работы с базой данных, {@link PasswordEncoder} для
+ * безопасного хэширования паролей и {@link UserMapper} для преобразования сущностей в DTO.
  */
 @Service
 @RequiredArgsConstructor
@@ -38,7 +37,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User createUser(UserCreateDto dto) {
+    public UserDto createUser(UserCreateDto dto) {
 
         if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             throw new IllegalArgumentException(ConstantsUtil.EMAIL_IS_EMPTY);
@@ -57,7 +56,9 @@ public class UserServiceImpl implements UserService {
             .role(dto.getRole() != null ? dto.getRole() : UserRole.USER)
             .build();
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        return userMapper.userToDto(savedUser);
     }
 
     @Transactional
@@ -75,15 +76,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional(readOnly = true)
-    @Override
-    public Optional<User> getUserById(UUID userId) {
-        return userRepository.findById(userId);
+    public UserDto getUserById(UUID userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.USER_NOT_FOUND + userId));
+        return userMapper.userToDto(user);
     }
 
     @Transactional(readOnly = true)
-    @Override
-    public Optional<User> getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+    public UserDto getUserByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.USER_NOT_FOUND + email));
+        return userMapper.userToDto(user);
+    }
+
+    @Transactional(readOnly = true)
+    public User getUserForLoginByEmail(String email) {
+        return userRepository.findByEmail(email)
+            .orElseThrow(() -> new NotFoundException(ConstantsUtil.USER_NOT_FOUND + ": " + email));
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +104,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User updateUser(UUID userId, UserDto dto) {
+    public UserDto updateUser(UUID userId, UserDto dto) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
 
@@ -103,7 +112,9 @@ public class UserServiceImpl implements UserService {
         user.setLastName(dto.lastName());
         user.setRole(dto.role());
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        return userMapper.userToDto(savedUser);
     }
 
     @Transactional
