@@ -14,7 +14,6 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -24,8 +23,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * Глобальный обработчик исключений для REST-контроллеров.
  * <p>
- * Перехватывает различные типы исключений, логирует их и возвращает
- * клиенту структурированный JSON с сообщением об ошибке.
+ * Перехватывает различные типы исключений, логирует их и возвращает клиенту структурированный JSON
+ * с сообщением об ошибке.
  * <p>
  * Включает обработку:
  * <ul>

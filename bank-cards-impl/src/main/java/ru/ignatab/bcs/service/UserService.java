@@ -1,6 +1,5 @@
 package ru.ignatab.bcs.service;
 
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,8 +10,8 @@ import ru.ignatab.bcs.model.entity.User;
 /**
  * Сервис для управления пользователями.
  * <p>
- * Предоставляет методы для создания, обновления, получения и удаления пользователей,
- * а также для изменения пароля.
+ * Предоставляет методы для создания, обновления, получения и удаления пользователей, а также для
+ * изменения пароля.
  */
 public interface UserService {
 
@@ -20,9 +19,9 @@ public interface UserService {
      * Создает нового пользователя на основе переданного DTO.
      *
      * @param dto объект с данными нового пользователя
-     * @return созданный пользователь {@link User}
+     * @return UserDto созданного пользователя {@link User}
      */
-    User createUser(UserCreateDto dto);
+    UserDto createUser(UserCreateDto dto);
 
     /**
      * Получает пользователя по его уникальному идентификатору.
@@ -41,8 +40,8 @@ public interface UserService {
     UserDto getUserByEmail(String email);
 
     /**
-     * Получает пользователя по его email.
-     * Используется для логина.
+     * Получает пользователя по его email. Используется для логина.
+     *
      * @param email email пользователя
      * @return {@link User} с пользователем, если найден
      */
@@ -60,10 +59,10 @@ public interface UserService {
      * Обновляет данные существующего пользователя.
      *
      * @param userId уникальный идентификатор пользователя
-     * @param dto объект с обновленными данными пользователя
-     * @return обновленный пользователь {@link User}
+     * @param dto    объект с обновленными данными пользователя
+     * @return UserDto пользователя {@link User}
      */
-    User updateUser(UUID userId, UserDto dto);
+    UserDto updateUser(UUID userId, UserDto dto);
 
     /**
      * Удаляет пользователя по его уникальному идентификатору.
@@ -75,7 +74,7 @@ public interface UserService {
     /**
      * Изменяет пароль пользователя.
      *
-     * @param userId уникальный идентификатор пользователя
+     * @param userId      уникальный идентификатор пользователя
      * @param oldPassword старый пароль
      * @param newPassword новый пароль
      */

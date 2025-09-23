@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 /**
  * Аспект для логирования действий администратора.
  * <p>
- * Логирует вызовы всех методов AdminController перед их выполнением,
- * включая идентификатор (id) администратора и аргументы метода.
+ * Логирует вызовы всех методов AdminController перед их выполнением, включая идентификатор (id)
+ * администратора и аргументы метода.
  */
 @Aspect
 @Component
@@ -23,7 +23,8 @@ public class AdminActionLoggingAspect {
 
     @Pointcut("within(@org.springframework.web.bind.annotation.RestController *) && " +
               "within(ru.ignatab.bcs.controller.AdminController)")
-    public void adminControllerMethods() {}
+    public void adminControllerMethods() {
+    }
 
     @Before("adminControllerMethods() && execution(* *(..))")
     public void logBefore(JoinPoint joinPoint) {

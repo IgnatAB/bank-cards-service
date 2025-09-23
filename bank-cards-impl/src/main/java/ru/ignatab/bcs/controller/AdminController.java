@@ -36,7 +36,6 @@ import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.UserCreateDto;
 import ru.ignatab.bcs.dto.UserDto;
 import ru.ignatab.bcs.mapper.UserMapper;
-import ru.ignatab.bcs.model.entity.User;
 import ru.ignatab.bcs.service.CardService;
 import ru.ignatab.bcs.service.UserService;
 import ru.ignatab.bcs.util.ConstantsUtil;

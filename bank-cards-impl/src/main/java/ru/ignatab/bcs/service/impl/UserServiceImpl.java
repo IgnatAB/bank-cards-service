@@ -37,7 +37,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User createUser(UserCreateDto dto) {
+    public UserDto createUser(UserCreateDto dto) {
 
         if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             throw new IllegalArgumentException(ConstantsUtil.EMAIL_IS_EMPTY);
@@ -56,7 +56,9 @@ public class UserServiceImpl implements UserService {
             .role(dto.getRole() != null ? dto.getRole() : UserRole.USER)
             .build();
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        return userMapper.userToDto(savedUser);
     }
 
     @Transactional
@@ -102,7 +104,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User updateUser(UUID userId, UserDto dto) {
+    public UserDto updateUser(UUID userId, UserDto dto) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new IllegalArgumentException(ConstantsUtil.USER_NOT_FOUND));
 
@@ -110,7 +112,9 @@ public class UserServiceImpl implements UserService {
         user.setLastName(dto.lastName());
         user.setRole(dto.role());
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        return userMapper.userToDto(savedUser);
     }
 
     @Transactional

@@ -8,8 +8,8 @@ import ru.ignatab.bcs.model.entity.Card;
 /**
  * Маппер для преобразования сущности {@link Card} в DTO {@link CardDto}.
  * <p>
- * Используется для вывода информации о карте пользователю или администратору.
- * Маскирует номер карты с помощью {@link CardDto#maskCard(String)}.
+ * Используется для вывода информации о карте пользователю или администратору. Маскирует номер карты
+ * с помощью {@link CardDto#maskCard(String)}.
  */
 @Mapper(componentModel = "spring")
 public interface CardMapper {

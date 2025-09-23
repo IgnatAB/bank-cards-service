@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,9 +27,9 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * Реализация интерфейса {@link CardService}.
  * <p>
- * Предоставляет методы для работы с банковскими картами пользователей:
- * создание, блокировка, активация, удаление, переводы между картами,
- * а также получение баланса и списка карт с поддержкой пагинации.
+ * Предоставляет методы для работы с банковскими картами пользователей: создание, блокировка,
+ * активация, удаление, переводы между картами, а также получение баланса и списка карт с поддержкой
+ * пагинации.
  * <p>
  * Использует {@link CardRepository} и {@link UserRepository} для работы с базой данных,
  * {@link CardMapper} для преобразования сущностей в DTO.
@@ -152,7 +151,8 @@ public class CardServiceImpl implements CardService {
     public void blockCard(UUID cardId) {
         Card card = cardRepository.findById(cardId)
             .orElseThrow(() -> new NotFoundException(ConstantsUtil.CARD_NOT_FOUND));
-        if (card.getStatus() == CardStatus.BLOCKED || card.getStatus() == CardStatus.REQUEST_BLOCK) {
+        if (card.getStatus() == CardStatus.BLOCKED
+            || card.getStatus() == CardStatus.REQUEST_BLOCK) {
             throw new IllegalArgumentException(ConstantsUtil.CARD_BLOCKED_OR_REQUESTED);
         }
 

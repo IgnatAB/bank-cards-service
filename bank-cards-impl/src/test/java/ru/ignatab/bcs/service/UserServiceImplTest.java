@@ -35,8 +35,7 @@ import ru.ignatab.bcs.util.ConstantsUtil;
 /**
  * Тесты для сервиса {@link UserServiceImpl}, проверяющие операции над пользователями.
  * <p>
- * Включает кейсы создания/изменения/просмотра и удаления пользователя, а так же изменения
- * пароля
+ * Включает кейсы создания/изменения/просмотра и удаления пользователя, а так же изменения пароля
  */
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
@@ -67,18 +66,23 @@ class UserServiceImplTest {
     class CreateUserTests {
 
         @Test
-        @DisplayName("Создание нового пользователя")
+        @DisplayName("Создание нового пользователя успешно")
         void createUserSuccess() {
             UserCreateDto dto = new UserCreateDto(
                 "test@example.com", "password", "Иван", "Иванов", null);
 
             mockUserExistsByEmail(dto.getEmail(), false);
             when(passwordEncoder.encode(dto.getPassword())).thenReturn("encodedPassword");
+
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
-            User result = userService.createUser(dto);
+            UserDto result = userService.createUser(dto);
 
             assertNotNull(result);
+            assertEquals(dto.getEmail(), result.email());
+            assertEquals(dto.getFirstName(), result.firstName());
+            assertEquals(dto.getLastName(), result.lastName());
+            assertEquals(UserRole.USER, result.role());
             verify(userRepository).save(any(User.class));
         }
 
@@ -123,18 +127,21 @@ class UserServiceImplTest {
     class UpdateUserTests {
 
         @Test
-        @DisplayName("Обновление пользователя успешно")
+        @DisplayName("Обновление пользователя успешно ")
         void updateUserSuccess() {
-            User user = mockUserFindById(userId);
+            UUID userId = UUID.randomUUID();
+            User user = createTestUser(userId, "test@example.com");
             UserDto dto = createTestUserDto();
 
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
             when(userRepository.save(user)).thenReturn(user);
 
-            User result = userService.updateUser(userId, dto);
+            UserDto result = userService.updateUser(userId, dto);
 
-            assertEquals(dto.firstName(), result.getFirstName());
-            assertEquals(dto.lastName(), result.getLastName());
-            assertEquals(dto.role(), result.getRole());
+            assertNotNull(result);
+            assertEquals(dto.firstName(), result.firstName());
+            assertEquals(dto.lastName(), result.lastName());
+            assertEquals(dto.role(), result.role());
             verify(userRepository).save(user);
         }
 
