@@ -10,9 +10,11 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -146,5 +148,35 @@ public class GlobalExceptionHandler {
             request.getRequestURI());
         Map<String, String> response = Map.of("error", ex.getMessage());
         return new ResponseEntity<>(response, ex.getStatus());
+    }
+
+    /**
+     * Обработка ошибки конкурентного изменения данных (optimistic lock).
+     * <p>
+     * Возникает, если версия сущности изменилась другим процессом в момент сохранения.
+     *
+     * @param ex исключение {@link ObjectOptimisticLockingFailureException}
+     * @return карта с ключом "error" и сообщением о конфликте версий
+     */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
+        log.warn("Конфликт версий при обновлении сущности: {}", ex.getMessage());
+        return Map.of("error", "Баланс карты был изменён другим процессом, попробуйте снова");
+    }
+
+    /**
+     * Обработка ошибок не консистентного состояния приложения.
+     * <p>
+     * Используется для сигнализации о логических ошибках бизнес-процессов.
+     *
+     * @param ex исключение {@link IllegalStateException}
+     * @return карта с ключом "error" и сообщением исключения
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleIllegalState(IllegalStateException ex) {
+        log.warn("Ошибка бизнес-логики: {}", ex.getMessage());
+        return Map.of("error", ex.getMessage());
     }
 }
