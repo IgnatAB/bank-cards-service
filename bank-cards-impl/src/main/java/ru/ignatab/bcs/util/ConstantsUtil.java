@@ -2,6 +2,14 @@ package ru.ignatab.bcs.util;
 
 import lombok.experimental.UtilityClass;
 
+
+/**
+ * Утильный класс для хранения констант приложения.
+ * <p>
+ * Содержит сообщения об ошибках, регулярные выражения для валидации
+ * пароля и email, а также другие статические значения, используемые
+ * в бизнес-логике и валидации данных.
+ */
 @UtilityClass
 public class ConstantsUtil {
     public static final String USER_EXIST = "Пользователь с таким email уже существует";
@@ -16,7 +24,11 @@ public class ConstantsUtil {
     public static final String WRONG_OLD_PASSWORD = "Неверный старый пароль";
     public static final String ACCESS_DENIED = "Можно менять только свой пароль";
     public static final String CARD_NOT_FOUND = "Карта не найдена";
-    public static final String SAME_CARDS_TRANSFER = "Транзакция запрещена";
+    public static final String CARD_ALREADY_BLOCKED = "Карта уже заблокирована";
+    public static final String SAME_CARDS_TRANSFER = "Транзакция на ту же карту невозможна";
     public static final String INSUFFICIENT_BALANCE = "Недостаточный баланс";
     public static final String CARD_BLOCKED_OR_REQUESTED = "Карта заблокирована или находится в процессе блокировки";
+    public static final String CARD_NOT_OWNED_BY_USER = "Одна из карт не принадлежит клиенту";
+    public static final String INVALID_TRANSFER_AMOUNT = "сумма перевода должна быть положительной";
+    public static final String CARD_BALANCE_OPTIMISTIC_LOCK_ERROR = "Баланс карты был изменён другим процессом, попробуйте снова";
 }

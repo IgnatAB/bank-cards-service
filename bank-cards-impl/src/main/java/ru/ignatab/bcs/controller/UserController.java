@@ -25,6 +25,15 @@ import ru.ignatab.bcs.dto.CardDto;
 import ru.ignatab.bcs.dto.TransferResultDto;
 import ru.ignatab.bcs.service.CardService;
 
+/**
+ * REST-контроллер для операций пользователя.
+ * <p>
+ * Позволяет пользователю просматривать свои карты, запрашивать блокировку,
+ * переводить средства между своими картами и получать информацию о балансе.
+ * Все методы доступны пользователю с ролью USER.
+ * <p>
+ * Использует сервис {@link CardService} для работы с картами.
+ */
 @RestController
 @RequestMapping("/api/v1/user")
 @RequiredArgsConstructor

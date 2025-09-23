@@ -1,0 +1,1 @@
+CREATE INDEX idx_cards_user_id ON cards(user_id);

@@ -5,9 +5,10 @@ import ru.ignatab.bcs.model.enums.CardStatus;
 
 
 /**
- * ДТО для просмотра баланса карты
+ * DTO для ответа с балансом карты.
+ * <p>
+ * Содержит текущий баланс и статус карты.
  */
-
 public record BalanceResponse(
     BigDecimal balance,
     CardStatus status

@@ -20,7 +20,10 @@ import ru.ignatab.bcs.service.impl.UserServiceImpl;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
 /**
- * Конфигурационный класс настройки регистрации, аутентификации и авторизации пользователей
+ * Конфигурационный класс Spring Security.
+ * <p>
+ * Настраивает регистрацию, аутентификацию и авторизацию пользователей,
+ * добавляет JWT фильтр и методы для работы с UserDetailsService.
  */
 @Configuration
 @EnableMethodSecurity

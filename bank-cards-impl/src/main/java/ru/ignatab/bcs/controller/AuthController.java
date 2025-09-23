@@ -15,6 +15,12 @@ import ru.ignatab.bcs.security.JwtTokenUtil;
 import ru.ignatab.bcs.service.impl.UserServiceImpl;
 import ru.ignatab.bcs.util.ConstantsUtil;
 
+/**
+ * REST-контроллер для аутентификации пользователей.
+ * <p>
+ * Предоставляет метод для получения JWT токена по email и паролю.
+ * Использует сервис {@link UserServiceImpl} и {@link JwtTokenUtil}.
+ */
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
